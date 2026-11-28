@@ -560,7 +560,7 @@ int cmd_edit(State *state, int argc, char **argv)
     // Close current and open new
     if (state_remove_file(state) != 0 ||
         state_new_file(state) != 0 ||
-        state_set_file_path(state->active_file, file_path) != 0)
+        state_set_file_path(state, file_path) != 0)
         return CMD_EINTFOP;
 
     // Get reader

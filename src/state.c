@@ -7,7 +7,7 @@ SeqColorScheme *active_color_schemes[SEQ_TYPE_ERROR + 1];
 unsigned int n_active_color_schemes = sizeof(active_color_schemes) / sizeof(SeqColorScheme *);
 
 // FileState
-int state_init_file_data(FileState *file)
+int state_init_file(FileState *file)
 {
     if (!file)
         return -1;
@@ -22,7 +22,7 @@ int state_init_file_data(FileState *file)
     return 0;
 }
 
-void state_deinit_file_data(FileState *file)
+void state_deinit_file(FileState *file)
 {
     if (!file)
         return;
@@ -33,21 +33,6 @@ void state_deinit_file_data(FileState *file)
     file->metadata.max_len = 0;
 }
 
-int state_set_file_path(FileState *file, char *file_path)
-{
-    if (!file || !file_path)
-        return -1;
-
-    char *new_file_path = strdup(file_path);
-    if (!new_file_path)
-        return -1;
-    free(file->file_path);
-    file->file_path = new_file_path;
-
-    return 0;
-}
-
-// FileState and State
 int state_set_ruler_records_divider(State *state, unsigned int i)
 {
     if (!state || !state->active_file)
@@ -217,6 +202,21 @@ int state_set_tick_spacing(State *state, int tick_spacing)
         active_file->layout.tick_spacing = tick_spacing;
         state->refresh_ruler_pane = true;
     }
+
+    return 0;
+}
+
+int state_set_file_path(State *state, char *file_path)
+{
+    if (!state || !state->active_file || !file_path)
+        return -1;
+
+    FileState *active_file = state->active_file;
+    char *new_file_path = strdup(file_path);
+    if (!new_file_path)
+        return -1;
+    free(active_file->file_path);
+    active_file->file_path = new_file_path;
 
     return 0;
 }

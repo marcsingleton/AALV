@@ -207,9 +207,8 @@ int main(int argc, char *argv[])
             error_printf("%s: Failed to allocate memory to load file\n", INVOCATION_NAME);
             return EXIT_FAILURE;
         }
-        FileState *file = state.files;
 
-        if (state_set_file_path(file, "") != 0)
+        if (state_set_file_path(&state, "") != 0)
         {
             error_printf("%s: Failed to allocate memory to store file path\n", INVOCATION_NAME);
             return EXIT_FAILURE;
@@ -234,7 +233,7 @@ int main(int argc, char *argv[])
                 file_path = "-";
             else
                 file_path = positional_args[file_index];
-            if (state_set_file_path(file, file_path) != 0)
+            if (state_set_file_path(&state, file_path) != 0)
             {
                 error_printf("%s: Failed to allocate memory to store file path\n", INVOCATION_NAME);
                 return EXIT_FAILURE;

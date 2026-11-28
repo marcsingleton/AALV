@@ -96,11 +96,8 @@ typedef struct
 } State;
 
 // FileState
-int state_init_file_data(FileState *file);
-void state_deinit_file_data(FileState *file);
-int state_set_file_path(FileState *file, char *file_path);
-
-// FileState and State
+int state_init_file(FileState *file);
+void state_deinit_file(FileState *file);
 int state_set_ruler_records_divider(State *state, unsigned int i);
 int state_set_header_sequence_divider(State *state, unsigned int j);
 int state_set_records_command_divider(State *state, unsigned int i);
@@ -108,6 +105,7 @@ int state_set_divider_limits(State *state);
 int state_set_layout(State *state, unsigned int ruler_records_divider, unsigned int header_sequence_divider);
 int state_set_tick_offset(State *state, int tick_offset);
 int state_set_tick_spacing(State *state, int tick_spacing);
+int state_set_file_path(State *state, char *file_path);
 
 // State
 int state_init(State *state);
