@@ -11,14 +11,12 @@
  * value accordingly.
  */
 
-#include "scroller.h"
 #include "state.h"
 
 typedef union
 {
     void (*void_arg)(State *);
     void (*int_arg)(State *, int);
-    void (*page_size_arg)(State *, PageSize);
 } ActionFunction;
 
 typedef enum
