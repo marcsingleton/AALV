@@ -51,7 +51,7 @@ SeqType io_get_seq_type(const char *seq_type_arg,
 
 int io_load_seqs(FileState *file, FILE *fp, FileReader reader);
 int io_set_seq_types(FileState *file, const char *seq_type_arg, unsigned int nucleic_tiebreak_len);
-int io_set_unaligned_indices(FileState *file);
+int io_set_gapless_indices(FileState *file);
 
 int io_fasta_fwrite(FILE *fp, SeqRecordArray *records, int kwargc, char **kwargv);
 int io_linefmt_fwrite(FILE *fp, SeqRecordArray *records, int kwargc, char **kwargv);

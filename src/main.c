@@ -300,10 +300,10 @@ int main(int argc, char *argv[])
             }
 
             // Set indices
-            retcode = io_set_unaligned_indices(file);
+            retcode = io_set_gapless_indices(file);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to allocate unaligned indices in %s\n", INVOCATION_NAME, file->data.path);
+                error_printf("%s: Failed to allocate gapless indices in %s\n", INVOCATION_NAME, file->data.path);
                 return EXIT_FAILURE;
             }
         }

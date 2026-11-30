@@ -296,17 +296,17 @@ void display_command_pane(State *state, Array *buffer)
             return;
         n_indices += n;
 
-        UnalignedIndicesArray *indices_array = &active_file->metadata.indices_array;
-        UnalignedIndices *unaligned_indices = indices_array->data + record_index;
-        if (indices_array->data && unaligned_indices->indices) // Check for empty file and records w/o seq
+        GaplessIndicesArray *indices_array = &active_file->metadata.indices_array;
+        GaplessIndices *gapless_indices = indices_array->data + record_index;
+        if (indices_array->data && gapless_indices->data) // Check for empty file and records w/o seq
         {
-            size_t unaligned_index = (sequence_index + 1 > unaligned_indices->len) ? unaligned_indices->len - 1
-                                                                                   : sequence_index;
+            size_t gapless_index = (sequence_index + 1 > gapless_indices->len) ? gapless_indices->len - 1
+                                                                               : sequence_index;
             n = snprintf(indices + n_indices, sizeof(indices) - n_indices,
                          "POS %d/%d,%d",
-                         active_file->layout.tick_offset + (int)unaligned_indices->indices[unaligned_index],
+                         active_file->layout.tick_offset + (int)gapless_indices->data[gapless_index],
                          active_file->layout.tick_offset,
-                         active_file->layout.tick_offset + (int)unaligned_indices->indices[unaligned_indices->len - 1]);
+                         active_file->layout.tick_offset + (int)gapless_indices->data[gapless_indices->len - 1]);
         }
         else
         {

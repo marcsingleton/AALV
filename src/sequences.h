@@ -48,15 +48,15 @@ typedef struct
 
 typedef struct
 {
-    size_t *indices;
+    size_t *data;
     size_t len;
-} UnalignedIndices;
+} GaplessIndices;
 
 typedef struct
 {
-    UnalignedIndices *data;
+    GaplessIndices *data;
     size_t len;
-} UnalignedIndicesArray;
+} GaplessIndicesArray;
 
 extern Alphabet rna_alphabet;
 extern Alphabet dna_alphabet;
@@ -80,12 +80,12 @@ void sequences_deinit_alphabet(Alphabet *alphabet);
 int sequences_init_base_alphabets(void);
 void sequences_deinit_base_alphabets(void);
 
-int sequences_init_unaligned_indices(UnalignedIndices *unaligned_indices, size_t len);
-void sequences_deinit_unaligned_indices(UnalignedIndices *unaligned_indices);
-int sequences_init_unaligned_indices_array(UnalignedIndicesArray *indices_array, size_t len);
-void sequences_deinit_unaligned_indices_array(UnalignedIndicesArray *indices_array);
+int sequences_init_gapless_indices(GaplessIndices *indices, size_t len);
+void sequences_deinit_gapless_indices(GaplessIndices *indices);
+int sequences_init_gapless_indices_array(GaplessIndicesArray *indices_array, size_t len);
+void sequences_deinit_gapless_indices_array(GaplessIndicesArray *indices_array);
 
-int sequences_index_nongap_syms(Alphabet *alphabet, SeqRecord *record, UnalignedIndices *unaligned_indices);
+int sequences_index_nongap_syms(Alphabet *alphabet, SeqRecord *record, GaplessIndices *indices);
 int sequences_sym_in_alphabet(Alphabet *alphabet, char sym);
 int sequences_sym_is_gap(Alphabet *alphabet, char sym);
 int sequences_seq_in_alphabet(Alphabet *alphabet, const char *seq);

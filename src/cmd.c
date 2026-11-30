@@ -580,7 +580,7 @@ int cmd_edit(State *state, int argc, char **argv)
     int retcode = CMD_ENOERR;
     if (io_load_seqs(state->active_file, fp, reader) != 0 ||
         io_set_seq_types(state->active_file, "", state->config.nucleic_tiebreak_len) != 0 ||
-        io_set_unaligned_indices(state->active_file) != 0)
+        io_set_gapless_indices(state->active_file) != 0)
         retcode = CMD_EINTIOOP;
 
     // Close file

@@ -216,31 +216,31 @@ void sequences_deinit_base_alphabets(void)
     }
 }
 
-int sequences_init_unaligned_indices(UnalignedIndices *unaligned_indices, size_t len)
+int sequences_init_gapless_indices(GaplessIndices *indices, size_t len)
 {
-    if (!unaligned_indices || len == 0)
+    if (!indices || len == 0)
         return -1;
-    size_t *indices = malloc(len * sizeof(size_t));
-    if (!indices)
+    size_t *data = malloc(len * sizeof(size_t));
+    if (!data)
         return -1;
-    unaligned_indices->indices = indices;
-    unaligned_indices->len = len;
+    indices->data = data;
+    indices->len = len;
     return 0;
 }
 
-void sequences_deinit_unaligned_indices(UnalignedIndices *unaligned_indices)
+void sequences_deinit_gapless_indices(GaplessIndices *indices)
 {
-    if (!unaligned_indices)
+    if (!indices)
         return;
-    free(unaligned_indices->indices);
-    unaligned_indices->len = 0;
+    free(indices->data);
+    indices->len = 0;
 }
 
-int sequences_init_unaligned_indices_array(UnalignedIndicesArray *indices_array, size_t len)
+int sequences_init_gapless_indices_array(GaplessIndicesArray *indices_array, size_t len)
 {
     if (!indices_array || len == 0)
         return -1;
-    UnalignedIndices *data = calloc(len, sizeof(UnalignedIndices));
+    GaplessIndices *data = calloc(len, sizeof(GaplessIndices));
     if (!data)
         return -1;
     indices_array->data = data;
@@ -248,27 +248,27 @@ int sequences_init_unaligned_indices_array(UnalignedIndicesArray *indices_array,
     return 0;
 }
 
-void sequences_deinit_unaligned_indices_array(UnalignedIndicesArray *indices_array)
+void sequences_deinit_gapless_indices_array(GaplessIndicesArray *indices_array)
 {
     if (!indices_array)
         return;
     for (size_t i = 0; i < indices_array->len; i++)
-        sequences_deinit_unaligned_indices(indices_array->data + i);
+        sequences_deinit_gapless_indices(indices_array->data + i);
     free(indices_array->data);
     indices_array->len = 0;
 }
 
-int sequences_index_nongap_syms(Alphabet *alphabet, SeqRecord *record, UnalignedIndices *unaligned_indices)
+int sequences_index_nongap_syms(Alphabet *alphabet, SeqRecord *record, GaplessIndices *indices)
 {
-    if (!alphabet || !record || !unaligned_indices)
+    if (!alphabet || !record || !indices)
         return -1;
-    int retcode = sequences_init_unaligned_indices(unaligned_indices, record->len);
+    int retcode = sequences_init_gapless_indices(indices, record->len);
     if (retcode != 0)
         return -1;
     size_t index = 0;
     for (size_t i = 0; i < record->len; i++)
     {
-        unaligned_indices->indices[i] = index;
+        indices->data[i] = index;
 
         char sym = record->seq[i];
         int is_gap = sequences_sym_is_gap(alphabet, sym);

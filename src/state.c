@@ -29,7 +29,7 @@ void state_deinit_file(FileState *file)
 
     free(file->data.path);
     sequences_deinit_seq_records(&file->data.records);
-    sequences_deinit_unaligned_indices_array(&file->metadata.indices_array);
+    sequences_deinit_gapless_indices_array(&file->metadata.indices_array);
     file->metadata.max_len = 0;
 }
 

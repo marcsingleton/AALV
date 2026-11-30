@@ -57,7 +57,7 @@ typedef struct
 typedef struct
 {
     size_t max_len;
-    UnalignedIndicesArray indices_array;
+    GaplessIndicesArray indices_array;
 } FileMetadata;
 
 typedef struct

@@ -131,20 +131,20 @@ int io_set_seq_types(FileState *file, const char *seq_type_arg, unsigned int nuc
     return 0;
 }
 
-int io_set_unaligned_indices(FileState *file)
+int io_set_gapless_indices(FileState *file)
 {
     if (file->data.records.len == 0)
         return 0;
-    if (sequences_init_unaligned_indices_array(&file->metadata.indices_array, file->data.records.len) != 0)
+    if (sequences_init_gapless_indices_array(&file->metadata.indices_array, file->data.records.len) != 0)
         return -1;
 
     for (size_t i = 0; i < file->data.records.len; i++)
     {
         SeqRecord *record = file->data.records.data + i;
-        UnalignedIndices *unaligned_indices = file->metadata.indices_array.data + i;
+        GaplessIndices *indices = file->metadata.indices_array.data + i;
         Alphabet *alphabet = sequences_seq_type_to_alphabet(record->type);
         if (record->len > 0 && alphabet)
-            sequences_index_nongap_syms(alphabet, record, unaligned_indices);
+            sequences_index_nongap_syms(alphabet, record, indices);
     }
     return 0;
 }
