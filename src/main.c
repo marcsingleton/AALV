@@ -530,8 +530,7 @@ int execute_user_config(State *state)
 
     char *cmd_line = NULL;
     size_t capacity = 0;
-    ssize_t line_len = 0;
-    while ((line_len = getline(&cmd_line, &capacity, config_fp)) > 0)
+    while ((getline(&cmd_line, &capacity, config_fp)) > 0)
         cmd_parse_execute_command_line(state, cmd_line);
     free(cmd_line);
     fclose(config_fp);
