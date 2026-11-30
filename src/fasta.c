@@ -31,19 +31,6 @@ int fasta_fread(FILE *fp, SeqRecordArray *record_array)
     size_t buffer_len = 256;
     char *buffer = NULL;
 
-    if (array_init(&new_records, sizeof(SeqRecord)) != 0)
-    {
-        retcode = FORMATS_ENOMEM;
-        goto cleanup;
-    }
-
-    buffer = malloc(buffer_len);
-    if (!buffer)
-    {
-        retcode = FORMATS_ENOMEM;
-        goto cleanup;
-    }
-
     // Read until first non-empty line
     while ((line_len = getline(&line, &capacity, fp)) > 0 && formats_line_is_empty(line, line_len) == 1)
         ;
@@ -58,6 +45,20 @@ int fasta_fread(FILE *fp, SeqRecordArray *record_array)
     if (line[0] != '>')
     {
         retcode = FORMATS_EINVFMT;
+        goto cleanup;
+    }
+
+    // Allocate memory for records
+    if (array_init(&new_records, sizeof(SeqRecord)) != 0)
+    {
+        retcode = FORMATS_ENOMEM;
+        goto cleanup;
+    }
+
+    buffer = malloc(buffer_len);
+    if (!buffer)
+    {
+        retcode = FORMATS_ENOMEM;
         goto cleanup;
     }
 
