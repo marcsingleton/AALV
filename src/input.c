@@ -194,7 +194,7 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
     case 'g':
         if (new_index + 1 >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index);
+        c = *(char *)array_get(buffer, new_index + 1);
         switch (c)
         {
         case 'g':
@@ -252,7 +252,7 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
     case 'z':
         if (new_index + 1 >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index);
+        c = *(char *)array_get(buffer, new_index + 1);
         switch (c)
         {
         case 'z':
