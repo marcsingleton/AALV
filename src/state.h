@@ -46,7 +46,7 @@ typedef struct
     Pane sequence_pane;
     Pane command_pane;
     LinkedScroller scroller;
-} Layout;
+} FileLayout;
 
 typedef struct
 {
@@ -62,7 +62,7 @@ typedef struct
 
 typedef struct
 {
-    Layout layout;
+    FileLayout layout;
     FileData data;
     FileMetadata metadata;
 } FileState;

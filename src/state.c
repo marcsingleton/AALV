@@ -38,7 +38,7 @@ int state_set_ruler_records_divider(State *state, unsigned int i)
     if (!state || !state->active_file)
         return -1;
 
-    Layout *layout = &state->active_file->layout;
+    FileLayout *layout = &state->active_file->layout;
     if (i < layout->min_ruler_records_divider)
         i = layout->min_ruler_records_divider;
     if (i > layout->records_command_divider)
@@ -76,7 +76,7 @@ int state_set_header_sequence_divider(State *state, unsigned int j)
     if (!state || !state->active_file)
         return -1;
 
-    Layout *layout = &state->active_file->layout;
+    FileLayout *layout = &state->active_file->layout;
     if (j < layout->min_header_sequence_divider)
         j = layout->min_header_sequence_divider;
     if (j > layout->max_header_sequence_divider)
@@ -103,7 +103,7 @@ int state_set_records_command_divider(State *state, unsigned int i)
     if (!state || !state->active_file)
         return -1;
 
-    Layout *layout = &state->active_file->layout;
+    FileLayout *layout = &state->active_file->layout;
     if (i < layout->ruler_records_divider)
         i = layout->ruler_records_divider;
     if (i > layout->max_records_command_divider)
@@ -138,7 +138,7 @@ int state_set_divider_limits(State *state)
     if (!state || !state->active_file)
         return -1;
 
-    Layout *layout = &state->active_file->layout;
+    FileLayout *layout = &state->active_file->layout;
     unsigned int min_height = RULER_PANE_MIN_HEIGHT + RECORDS_PANE_MIN_HEIGHT + COMMAND_PANE_MIN_HEIGHT;
     unsigned int min_width = HEADER_PANE_MIN_WIDTH + SEQUENCE_PANE_MIN_WIDTH;
     if (state->terminal_rows < min_height || state->terminal_cols < min_width)
