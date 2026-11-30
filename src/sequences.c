@@ -87,26 +87,26 @@ void sequences_destroy_seq_record(SeqRecord *record)
     free(record);
 }
 
-int sequences_init_seq_record_array(SeqRecordArray *record_array, size_t len)
+int sequences_init_seq_records(SeqRecordArray *records, size_t len)
 {
-    if (!record_array)
+    if (!records)
         return -1;
     SeqRecord *data = calloc(len, sizeof(SeqRecord));
     if (!data)
         return -1;
-    record_array->data = data;
-    record_array->len = len;
+    records->data = data;
+    records->len = len;
     return 0;
 }
 
-void sequences_deinit_seq_record_array(SeqRecordArray *record_array)
+void sequences_deinit_seq_records(SeqRecordArray *records)
 {
-    if (!record_array)
+    if (!records)
         return;
-    for (size_t i = 0; i < record_array->len; i++)
-        sequences_deinit_seq_record(record_array->data + i);
-    free(record_array->data);
-    record_array->len = 0;
+    for (size_t i = 0; i < records->len; i++)
+        sequences_deinit_seq_record(records->data + i);
+    free(records->data);
+    records->len = 0;
 }
 
 int sequences_init_alphabet(Alphabet *alphabet, char *name, char *syms, char *gaps, bool case_sensitive)

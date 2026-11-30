@@ -71,8 +71,8 @@ void sequences_deinit_seq_record(SeqRecord *record);
 SeqRecord *sequences_create_seq_record(char *header, char *seq, char *id);
 void sequences_destroy_seq_record(SeqRecord *record);
 
-int sequences_init_seq_record_array(SeqRecordArray *record_array, size_t len);
-void sequences_deinit_seq_record_array(SeqRecordArray *record_array);
+int sequences_init_seq_records(SeqRecordArray *records, size_t len);
+void sequences_deinit_seq_records(SeqRecordArray *records);
 
 int sequences_init_alphabet(Alphabet *alphabet, char *name, char *syms, char *gaps, bool case_sensitive);
 void sequences_deinit_alphabet(Alphabet *alphabet);

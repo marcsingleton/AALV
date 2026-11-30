@@ -11,9 +11,9 @@
 
 #include "sequences.h"
 
-int linefmt_fread(FILE *fp, SeqRecordArray *record_array);
-int linefmt_read(const char *path, SeqRecordArray *record_array);
-int linefmt_fwrite(FILE *fp, SeqRecordArray *record_array);
-int linefmt_write(const char *path, SeqRecordArray *record_array);
+int linefmt_fread(FILE *fp, SeqRecordArray *records);
+int linefmt_read(const char *path, SeqRecordArray *records);
+int linefmt_fwrite(FILE *fp, SeqRecordArray *records);
+int linefmt_write(const char *path, SeqRecordArray *records);
 
 #endif // LINEFMT_H

@@ -6,18 +6,18 @@
 #include "sequences.h"
 #include "utils.h"
 
-int records_equal(SeqRecordArray *record_array_1, SeqRecordArray *record_array_2)
+int records_equal(SeqRecordArray *records_1, SeqRecordArray *records_2)
 {
-    if (record_array_1->len != record_array_2->len)
+    if (records_1->len != records_2->len)
     {
-        test_result_printf("len mismatch: %zu != %zu\n", record_array_1->len, record_array_2->len);
+        test_result_printf("len mismatch: %zu != %zu\n", records_1->len, records_2->len);
         return 0;
     }
 
-    for (size_t i = 0; i < record_array_1->len; i++)
+    for (size_t i = 0; i < records_1->len; i++)
     {
-        SeqRecord *record1 = record_array_1->data + i;
-        SeqRecord *record2 = record_array_2->data + i;
+        SeqRecord *record1 = records_1->data + i;
+        SeqRecord *record2 = records_2->data + i;
 
         if (strcmp(record1->header, record2->header) != 0)
         {

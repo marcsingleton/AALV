@@ -36,7 +36,7 @@ int test_round_trip(void)
 
 cleanup:
     if (retcode == FORMATS_ENOERR)
-        sequences_deinit_seq_record_array(&ret_records);
+        sequences_deinit_seq_records(&ret_records);
     if (fp != NULL)
         fclose(fp);
     return test_retcode;
@@ -68,7 +68,7 @@ int test_skip_empty_lines(void)
 
 cleanup:
     if (retcode == FORMATS_ENOERR)
-        sequences_deinit_seq_record_array(&ret_records);
+        sequences_deinit_seq_records(&ret_records);
     if (fp != NULL)
         fclose(fp);
     return test_retcode;
@@ -100,7 +100,7 @@ int test_dos_line_endings(void)
 
 cleanup:
     if (retcode == FORMATS_ENOERR)
-        sequences_deinit_seq_record_array(&ret_records);
+        sequences_deinit_seq_records(&ret_records);
     if (fp != NULL)
         fclose(fp);
     return test_retcode;
@@ -123,7 +123,7 @@ int test_empty_file(void)
 
 cleanup:
     if (retcode == FORMATS_ENOERR && ret_records.data != NULL)
-        sequences_deinit_seq_record_array(&ret_records);
+        sequences_deinit_seq_records(&ret_records);
     if (fp != NULL)
         fclose(fp);
     return test_retcode;

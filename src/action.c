@@ -9,7 +9,7 @@
 // Private
 static size_t get_page_ncols(FileState *active_file)
 {
-    if (!active_file->record_array.data)
+    if (!active_file->data.records.data)
         return 0;
 
     LinkedScroller *scroller = &active_file->layout.scroller;
@@ -18,8 +18,8 @@ static size_t get_page_ncols(FileState *active_file)
     unsigned int scroller_height = scroller_get_height(scroller);
 
     size_t max_index;
-    if (scroller_height > active_file->record_array.len - offset_j) // Invariant: offset < len
-        max_index = active_file->record_array.len;
+    if (scroller_height > active_file->data.records.len - offset_j) // Invariant: offset < len
+        max_index = active_file->data.records.len;
     else
         max_index = offset_j + scroller_height;
 
@@ -29,7 +29,7 @@ static size_t get_page_ncols(FileState *active_file)
     case SCROLLER_HEADER_PANE:
         for (size_t record_index = offset_i; record_index < max_index; record_index++)
         {
-            SeqRecord *record = active_file->record_array.data + record_index;
+            SeqRecord *record = active_file->data.records.data + record_index;
             size_t row_ncols = strlen(record->header);
             if (row_ncols > ncols)
                 ncols = row_ncols;
@@ -38,7 +38,7 @@ static size_t get_page_ncols(FileState *active_file)
     case SCROLLER_SEQUENCE_PANE:
         for (size_t record_index = offset_i; record_index < max_index; record_index++)
         {
-            SeqRecord *record = active_file->record_array.data + record_index;
+            SeqRecord *record = active_file->data.records.data + record_index;
             size_t row_ncols = record->len;
             if (row_ncols > ncols)
                 ncols = row_ncols;
@@ -50,12 +50,12 @@ static size_t get_page_ncols(FileState *active_file)
 
 static size_t get_row_ncols(FileState *active_file)
 {
-    if (!active_file->record_array.data)
+    if (!active_file->data.records.data)
         return 0;
 
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t index_i = scroller_get_index_i(scroller);
-    SeqRecord *record = active_file->record_array.data + index_i;
+    SeqRecord *record = active_file->data.records.data + index_i;
 
     size_t ncols = 0;
     switch (scroller->active_pane_index)
@@ -76,9 +76,9 @@ void action_move_up(State *state, int x)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     if (x >= 0)
-        scroller_move_up(scroller, active_file->record_array.len, x);
+        scroller_move_up(scroller, active_file->data.records.len, x);
     else
-        scroller_move_down(scroller, active_file->record_array.len, -x);
+        scroller_move_down(scroller, active_file->data.records.len, -x);
 }
 
 void action_move_down(State *state, int x)
@@ -86,9 +86,9 @@ void action_move_down(State *state, int x)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     if (x >= 0)
-        scroller_move_down(scroller, active_file->record_array.len, x);
+        scroller_move_down(scroller, active_file->data.records.len, x);
     else
-        scroller_move_up(scroller, active_file->record_array.len, -x);
+        scroller_move_up(scroller, active_file->data.records.len, -x);
 }
 
 void action_move_right(State *state, int x)
@@ -97,9 +97,9 @@ void action_move_right(State *state, int x)
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
     if (x >= 0)
-        scroller_move_right(scroller, active_file->record_array.len, ncols, x);
+        scroller_move_right(scroller, active_file->data.records.len, ncols, x);
     else
-        scroller_move_left(scroller, active_file->record_array.len, ncols, -x);
+        scroller_move_left(scroller, active_file->data.records.len, ncols, -x);
 }
 
 void action_move_left(State *state, int x)
@@ -108,37 +108,37 @@ void action_move_left(State *state, int x)
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
     if (x >= 0)
-        scroller_move_left(scroller, active_file->record_array.len, ncols, x);
+        scroller_move_left(scroller, active_file->data.records.len, ncols, x);
     else
-        scroller_move_right(scroller, active_file->record_array.len, ncols, -x);
+        scroller_move_right(scroller, active_file->data.records.len, ncols, -x);
 }
 
 void action_move_page_up(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_page_up(scroller, active_file->record_array.len, PAGE_SIZE_FULL);
+    scroller_move_page_up(scroller, active_file->data.records.len, PAGE_SIZE_FULL);
 }
 
 void action_move_half_page_up(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_page_up(scroller, active_file->record_array.len, PAGE_SIZE_HALF);
+    scroller_move_page_up(scroller, active_file->data.records.len, PAGE_SIZE_HALF);
 }
 
 void action_move_page_down(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_page_down(scroller, active_file->record_array.len, PAGE_SIZE_FULL);
+    scroller_move_page_down(scroller, active_file->data.records.len, PAGE_SIZE_FULL);
 }
 
 void action_move_half_page_down(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_page_down(scroller, active_file->record_array.len, PAGE_SIZE_HALF);
+    scroller_move_page_down(scroller, active_file->data.records.len, PAGE_SIZE_HALF);
 }
 
 void action_move_page_right(State *state)
@@ -146,7 +146,7 @@ void action_move_page_right(State *state)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_page_ncols(active_file);
-    scroller_move_page_right(scroller, active_file->record_array.len, ncols, PAGE_SIZE_FULL);
+    scroller_move_page_right(scroller, active_file->data.records.len, ncols, PAGE_SIZE_FULL);
 }
 
 void action_move_half_page_right(State *state)
@@ -154,28 +154,28 @@ void action_move_half_page_right(State *state)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_page_ncols(active_file);
-    scroller_move_page_right(scroller, active_file->record_array.len, ncols, PAGE_SIZE_HALF);
+    scroller_move_page_right(scroller, active_file->data.records.len, ncols, PAGE_SIZE_HALF);
 }
 
 void action_move_page_left(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_page_left(scroller, active_file->record_array.len, PAGE_SIZE_FULL);
+    scroller_move_page_left(scroller, active_file->data.records.len, PAGE_SIZE_FULL);
 }
 
 void action_move_half_page_left(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_page_left(scroller, active_file->record_array.len, PAGE_SIZE_HALF);
+    scroller_move_page_left(scroller, active_file->data.records.len, PAGE_SIZE_HALF);
 }
 
 void action_move_first_column(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_first_column(scroller, active_file->record_array.len);
+    scroller_move_first_column(scroller, active_file->data.records.len);
 }
 
 void action_move_middle_column(State *state)
@@ -183,7 +183,7 @@ void action_move_middle_column(State *state)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
-    scroller_move_to_column(scroller, active_file->record_array.len, ncols, ncols / 2);
+    scroller_move_to_column(scroller, active_file->data.records.len, ncols, ncols / 2);
 }
 
 void action_move_last_column(State *state)
@@ -191,7 +191,7 @@ void action_move_last_column(State *state)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
-    scroller_move_last_column(scroller, active_file->record_array.len, ncols);
+    scroller_move_last_column(scroller, active_file->data.records.len, ncols);
 }
 
 void action_move_to_column(State *state, int x)
@@ -205,7 +205,7 @@ void action_move_to_column(State *state, int x)
     else
         x = x - active_file->layout.tick_offset;
 
-    scroller_move_to_column(scroller, active_file->record_array.len, ncols, x);
+    scroller_move_to_column(scroller, active_file->data.records.len, ncols, x);
 }
 
 void action_move_first_non_gap_or_non_whitespace(State *state)
@@ -213,7 +213,7 @@ void action_move_first_non_gap_or_non_whitespace(State *state)
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t index_i = scroller_get_index_i(scroller);
-    SeqRecord *record = active_file->record_array.data + index_i;
+    SeqRecord *record = active_file->data.records.data + index_i;
     size_t ncols = get_row_ncols(active_file);
 
     size_t x;
@@ -243,7 +243,7 @@ void action_move_first_non_gap_or_non_whitespace(State *state)
     }
     }
 
-    scroller_move_to_column(scroller, active_file->record_array.len, ncols, x);
+    scroller_move_to_column(scroller, active_file->data.records.len, ncols, x);
 }
 
 void action_move_last_non_gap_or_non_whitespace(State *state)
@@ -252,7 +252,7 @@ void action_move_last_non_gap_or_non_whitespace(State *state)
 
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t index_i = scroller_get_index_i(scroller);
-    SeqRecord *record = active_file->record_array.data + index_i;
+    SeqRecord *record = active_file->data.records.data + index_i;
     size_t ncols = get_row_ncols(active_file);
 
     size_t x;
@@ -284,21 +284,21 @@ void action_move_last_non_gap_or_non_whitespace(State *state)
     }
     }
 
-    scroller_move_to_column(scroller, active_file->record_array.len, ncols, x);
+    scroller_move_to_column(scroller, active_file->data.records.len, ncols, x);
 }
 
 void action_move_first_row(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_first_row(scroller, active_file->record_array.len);
+    scroller_move_first_row(scroller, active_file->data.records.len);
 }
 
 void action_move_last_row(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_last_row(scroller, active_file->record_array.len);
+    scroller_move_last_row(scroller, active_file->data.records.len);
 }
 
 void action_move_to_row(State *state, int x)
@@ -310,56 +310,56 @@ void action_move_to_row(State *state, int x)
         x = 1;
     x--; // 0-indexed
 
-    scroller_move_to_row(scroller, active_file->record_array.len, x);
+    scroller_move_to_row(scroller, active_file->data.records.len, x);
 }
 
 void action_move_top_edge(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_top_edge(scroller, active_file->record_array.len);
+    scroller_move_top_edge(scroller, active_file->data.records.len);
 }
 
 void action_move_bottom_edge(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_bottom_edge(scroller, active_file->record_array.len);
+    scroller_move_bottom_edge(scroller, active_file->data.records.len);
 }
 
 void action_move_right_edge(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_right_edge(scroller, active_file->record_array.len);
+    scroller_move_right_edge(scroller, active_file->data.records.len);
 }
 
 void action_move_left_edge(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_left_edge(scroller, active_file->record_array.len);
+    scroller_move_left_edge(scroller, active_file->data.records.len);
 }
 
 void action_move_vertical_middle(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_vertical_middle(scroller, active_file->record_array.len);
+    scroller_move_vertical_middle(scroller, active_file->data.records.len);
 }
 
 void action_move_horizontal_middle(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_horizontal_middle(scroller, active_file->record_array.len);
+    scroller_move_horizontal_middle(scroller, active_file->data.records.len);
 }
 
 void action_move_row_to_center(State *state)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_row_to_center(scroller, active_file->record_array.len);
+    scroller_move_row_to_center(scroller, active_file->data.records.len);
 }
 
 void action_increase_header_sequence_divider(State *state)

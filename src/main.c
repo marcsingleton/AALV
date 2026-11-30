@@ -228,12 +228,12 @@ int main(int argc, char *argv[])
             FileState *file = state.files + file_index;
 
             // Set file path
-            char *file_path;
+            char *path;
             if (!isatty(STDIN_FILENO) && n_positional_args == 0)
-                file_path = "-";
+                path = "-";
             else
-                file_path = positional_args[file_index];
-            if (state_set_file_path(&state, file_path) != 0)
+                path = positional_args[file_index];
+            if (state_set_file_path(&state, path) != 0)
             {
                 error_printf("%s: Failed to allocate memory to store file path\n", INVOCATION_NAME);
                 return EXIT_FAILURE;
@@ -251,27 +251,27 @@ int main(int argc, char *argv[])
             // Get reader
             if (format_arg[0] == '\0') // From format argument
             {
-                format_arg = io_get_path_extension(file_path);
+                format_arg = io_get_path_extension(path);
                 if (!format_arg)
                 {
-                    error_printf("%s: %s: No format argument or extension\n", INVOCATION_NAME, file->file_path);
+                    error_printf("%s: %s: No format argument or extension\n", INVOCATION_NAME, file->data.path);
                     return EXIT_FAILURE;
                 }
             }
             FileReader reader = io_get_reader(format_arg, n_format_options, format_options);
             if (!reader)
             {
-                error_printf("%s: %s: Unknown extension\n", INVOCATION_NAME, file->file_path);
+                error_printf("%s: %s: Unknown extension\n", INVOCATION_NAME, file->data.path);
                 return EXIT_FAILURE;
             }
 
             // Open file
             FILE *fp;
-            if (strcmp(file->file_path, "-") == 0)
+            if (strcmp(file->data.path, "-") == 0)
                 fp = stdin;
-            else if (!(fp = fopen(file->file_path, "r")))
+            else if (!(fp = fopen(file->data.path, "r")))
             {
-                error_printf("%s: %s: %s\n", INVOCATION_NAME, file->file_path, strerror(errno));
+                error_printf("%s: %s: %s\n", INVOCATION_NAME, file->data.path, strerror(errno));
                 return EXIT_FAILURE;
             }
 
@@ -279,7 +279,7 @@ int main(int argc, char *argv[])
             retcode = io_load_seqs(file, fp, reader);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to load sequences in %s\n", INVOCATION_NAME, file->file_path);
+                error_printf("%s: Failed to load sequences in %s\n", INVOCATION_NAME, file->data.path);
                 return EXIT_FAILURE;
             }
 
@@ -287,7 +287,7 @@ int main(int argc, char *argv[])
             retcode = fclose(fp);
             if (retcode != 0)
             {
-                error_printf("%s: %s: %s\n", INVOCATION_NAME, file->file_path, strerror(errno));
+                error_printf("%s: %s: %s\n", INVOCATION_NAME, file->data.path, strerror(errno));
                 return EXIT_FAILURE;
             }
 
@@ -295,7 +295,7 @@ int main(int argc, char *argv[])
             retcode = io_set_seq_types(file, seq_type_arg, state.config.nucleic_tiebreak_len);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to set sequence types in %s\n", INVOCATION_NAME, file->file_path);
+                error_printf("%s: Failed to set sequence types in %s\n", INVOCATION_NAME, file->data.path);
                 return EXIT_FAILURE;
             }
 
@@ -303,7 +303,7 @@ int main(int argc, char *argv[])
             retcode = io_set_unaligned_indices(file);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to allocate unaligned indices in %s\n", INVOCATION_NAME, file->file_path);
+                error_printf("%s: Failed to allocate unaligned indices in %s\n", INVOCATION_NAME, file->data.path);
                 return EXIT_FAILURE;
             }
         }

@@ -376,22 +376,22 @@ int cmd_type(State *state, int argc, char **argv)
 
     // Apply to record(s)
     FileState *active_file = state->active_file;
-    if (active_file->record_array.len == 0) // Necessary when argc == 2
+    if (active_file->data.records.len == 0) // Necessary when argc == 2
         return CMD_ENOERR;
 
     if (argc == 2)
     {
         size_t index_i = scroller_get_index_i(&active_file->layout.scroller);
-        SeqRecord *record = active_file->record_array.data + index_i;
+        SeqRecord *record = active_file->data.records.data + index_i;
         record->type = seq_type;
     }
     else if (argc == 3)
     {
         char *id_pattern = argv[2];
         int flags = 0;
-        for (size_t record_index = 0; record_index < active_file->record_array.len; record_index++)
+        for (size_t record_index = 0; record_index < active_file->data.records.len; record_index++)
         {
-            SeqRecord *record = active_file->record_array.data + record_index;
+            SeqRecord *record = active_file->data.records.data + record_index;
             if (fnmatch(id_pattern, record->id, flags) == 0)
                 record->type = seq_type;
         }
@@ -555,16 +555,16 @@ int cmd_edit(State *state, int argc, char **argv)
     if (argc != 2)
         return CMD_EARGNUM;
 
-    char *file_path = argv[1];
+    char *path = argv[1];
 
     // Close current and open new
     if (state_remove_file(state) != 0 ||
         state_new_file(state) != 0 ||
-        state_set_file_path(state, file_path) != 0)
+        state_set_file_path(state, path) != 0)
         return CMD_EINTFOP;
 
     // Get reader
-    const char *format_arg = io_get_path_extension(file_path);
+    const char *format_arg = io_get_path_extension(path);
     if (!format_arg)
         return CMD_EUNKFMT;
     FileReader reader = io_get_reader(format_arg, n_format_options, format_options);
@@ -572,7 +572,7 @@ int cmd_edit(State *state, int argc, char **argv)
         return CMD_EUNKFMT;
 
     // Open file
-    FILE *fp = fopen(file_path, "r");
+    FILE *fp = fopen(path, "r");
     if (!fp)
         return CMD_EOPEN;
 
@@ -595,16 +595,16 @@ int cmd_edit(State *state, int argc, char **argv)
 int cmd_write(State *state, int argc, char **argv)
 {
     // Get file path
-    char *file_path;
+    char *path;
     if (argc > 1)
-        file_path = argv[1];
-    else if (state->active_file->file_path)
-        file_path = state->active_file->file_path;
+        path = argv[1];
+    else if (state->active_file->data.path)
+        path = state->active_file->data.path;
     else
         return CMD_ENOPATH;
 
     // Get writer
-    const char *format_arg = io_get_path_extension(file_path);
+    const char *format_arg = io_get_path_extension(path);
     if (!format_arg)
         return CMD_EUNKFMT;
     FileWriter writer = io_get_writer(format_arg, n_format_options, format_options);
@@ -612,7 +612,7 @@ int cmd_write(State *state, int argc, char **argv)
         return CMD_EUNKFMT;
 
     // Open file
-    FILE *fp = fopen(file_path, "w");
+    FILE *fp = fopen(path, "w");
     if (!fp)
         return CMD_EOPEN;
 
@@ -627,7 +627,7 @@ int cmd_write(State *state, int argc, char **argv)
 
     // Write file
     int retcode = CMD_ENOERR;
-    if (writer(fp, &state->active_file->record_array, kwargc, kwargv) != 0)
+    if (writer(fp, &state->active_file->data.records, kwargc, kwargv) != 0)
         retcode = CMD_EWRITE;
 
     // Close file

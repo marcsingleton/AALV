@@ -12,9 +12,9 @@ int state_init_file(FileState *file)
     if (!file)
         return -1;
 
-    file->file_path = NULL;
-    file->record_array.data = NULL;
-    file->record_array.len = 0;
+    file->data.path = NULL;
+    file->data.records.data = NULL;
+    file->data.records.len = 0;
     file->metadata.indices_array.data = NULL;
     file->metadata.indices_array.len = 0;
     file->metadata.max_len = 0;
@@ -27,8 +27,8 @@ void state_deinit_file(FileState *file)
     if (!file)
         return;
 
-    free(file->file_path);
-    sequences_deinit_seq_record_array(&file->record_array);
+    free(file->data.path);
+    sequences_deinit_seq_records(&file->data.records);
     sequences_deinit_unaligned_indices_array(&file->metadata.indices_array);
     file->metadata.max_len = 0;
 }
@@ -206,17 +206,17 @@ int state_set_tick_spacing(State *state, int tick_spacing)
     return 0;
 }
 
-int state_set_file_path(State *state, char *file_path)
+int state_set_file_path(State *state, char *path)
 {
-    if (!state || !state->active_file || !file_path)
+    if (!state || !state->active_file || !path)
         return -1;
 
     FileState *active_file = state->active_file;
-    char *new_file_path = strdup(file_path);
-    if (!new_file_path)
+    char *new_path = strdup(path);
+    if (!new_path)
         return -1;
-    free(active_file->file_path);
-    active_file->file_path = new_file_path;
+    free(active_file->data.path);
+    active_file->data.path = new_path;
 
     return 0;
 }
@@ -246,7 +246,7 @@ void state_deinit(State *state)
         {
             FileState *file = state->files + i;
             scroller_deinit(&file->layout.scroller);
-            state_deinit_file_data(file);
+            state_deinit_file(file);
         }
         free(state->files);
     }
@@ -310,7 +310,7 @@ int state_new_file(State *state)
     scroller_set_active_pane(&file->layout.scroller, SCROLLER_SEQUENCE_PANE);
     scroller_set_group_i(&file->layout.scroller, SCROLLER_HEADER_PANE);
 
-    if (state_init_file_data(file) != 0)
+    if (state_init_file(file) != 0)
         return -1;
     state->files = files;
     state->nfiles += 1;
@@ -335,7 +335,7 @@ int state_remove_file(State *state)
 
     FileState *file = state->active_file;
     scroller_deinit(&file->layout.scroller);
-    state_deinit_file_data(file);
+    state_deinit_file(file);
 
     for (unsigned int i = state->active_file_index + 1; i < state->nfiles; i++)
         state->files[i - 1] = state->files[i];

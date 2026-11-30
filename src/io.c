@@ -86,18 +86,18 @@ SeqType io_get_seq_type(const char *seq_type_arg,
 
 int io_load_seqs(FileState *file, FILE *fp, FileReader reader)
 {
-    SeqRecordArray *record_array = &(file->record_array);
-    int retcode = reader(fp, record_array);
+    SeqRecordArray *records = &(file->data.records);
+    int retcode = reader(fp, records);
     if (retcode != 0)
         return -1;
 
-    if (record_array->len > INT_MAX)
+    if (records->len > INT_MAX)
         return -1;
 
     size_t max_len = 0;
-    for (size_t i = 0; i < record_array->len; i++)
+    for (size_t i = 0; i < records->len; i++)
     {
-        SeqRecord *record = record_array->data + i;
+        SeqRecord *record = records->data + i;
         if (record->len > max_len)
             max_len = record->len;
     }
@@ -110,11 +110,11 @@ int io_load_seqs(FileState *file, FILE *fp, FileReader reader)
 
 int io_set_seq_types(FileState *file, const char *seq_type_arg, unsigned int nucleic_tiebreak_len)
 {
-    SeqRecordArray *record_array = &(file->record_array);
+    SeqRecordArray *records = &(file->data.records);
     SeqType seq_type_from_arg = io_get_seq_type(seq_type_arg, n_seq_type_options, seq_type_options);
-    for (size_t i = 0; i < record_array->len; i++)
+    for (size_t i = 0; i < records->len; i++)
     {
-        SeqRecord *record = record_array->data + i;
+        SeqRecord *record = records->data + i;
         SeqType seq_type_from_seq = sequences_seq_to_seq_type(record->seq);
         if (seq_type_from_seq == SEQ_TYPE_ERROR && seq_type_from_arg != SEQ_TYPE_UNKNOWN) // Must explicitly specify UTF
             return -1;
@@ -133,14 +133,14 @@ int io_set_seq_types(FileState *file, const char *seq_type_arg, unsigned int nuc
 
 int io_set_unaligned_indices(FileState *file)
 {
-    if (file->record_array.len == 0)
+    if (file->data.records.len == 0)
         return 0;
-    if (sequences_init_unaligned_indices_array(&file->metadata.indices_array, file->record_array.len) != 0)
+    if (sequences_init_unaligned_indices_array(&file->metadata.indices_array, file->data.records.len) != 0)
         return -1;
 
-    for (size_t i = 0; i < file->record_array.len; i++)
+    for (size_t i = 0; i < file->data.records.len; i++)
     {
-        SeqRecord *record = file->record_array.data + i;
+        SeqRecord *record = file->data.records.data + i;
         UnalignedIndices *unaligned_indices = file->metadata.indices_array.data + i;
         Alphabet *alphabet = sequences_seq_type_to_alphabet(record->type);
         if (record->len > 0 && alphabet)
@@ -149,7 +149,7 @@ int io_set_unaligned_indices(FileState *file)
     return 0;
 }
 
-int io_fasta_fwrite(FILE *fp, SeqRecordArray *record_array, int kwargc, char **kwargv)
+int io_fasta_fwrite(FILE *fp, SeqRecordArray *records, int kwargc, char **kwargv)
 {
     unsigned int max_len = 80;
     if (kwargc > 0)
@@ -159,14 +159,14 @@ int io_fasta_fwrite(FILE *fp, SeqRecordArray *record_array, int kwargc, char **k
             return -1;
     }
 
-    return fasta_fwrite(fp, record_array, max_len);
+    return fasta_fwrite(fp, records, max_len);
 }
 
-int io_linefmt_fwrite(FILE *fp, SeqRecordArray *record_array, int kwargc, char **kwargv)
+int io_linefmt_fwrite(FILE *fp, SeqRecordArray *records, int kwargc, char **kwargv)
 {
     // Silence warnings
     (void)kwargc;
     (void)kwargv;
 
-    return linefmt_fwrite(fp, record_array);
+    return linefmt_fwrite(fp, records);
 }

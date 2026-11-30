@@ -50,15 +50,20 @@ typedef struct
 
 typedef struct
 {
+    char *path;
+    SeqRecordArray records;
+} FileData;
+
+typedef struct
+{
     size_t max_len;
     UnalignedIndicesArray indices_array;
 } FileMetadata;
 
 typedef struct
 {
-    char *file_path;
     Layout layout;
-    SeqRecordArray record_array;
+    FileData data;
     FileMetadata metadata;
 } FileState;
 
@@ -105,7 +110,7 @@ int state_set_divider_limits(State *state);
 int state_set_layout(State *state, unsigned int ruler_records_divider, unsigned int header_sequence_divider);
 int state_set_tick_offset(State *state, int tick_offset);
 int state_set_tick_spacing(State *state, int tick_spacing);
-int state_set_file_path(State *state, char *file_path);
+int state_set_file_path(State *state, char *path);
 
 // State
 int state_init(State *state);

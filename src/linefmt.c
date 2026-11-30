@@ -7,7 +7,7 @@
 #include "linefmt.h"
 #include "sequences.h"
 
-int linefmt_fread(FILE *fp, SeqRecordArray *record_array)
+int linefmt_fread(FILE *fp, SeqRecordArray *records)
 {
     // Declarations
     int retcode = FORMATS_ENOERR;
@@ -101,8 +101,8 @@ int linefmt_fread(FILE *fp, SeqRecordArray *record_array)
         goto cleanup;
     }
 
-    record_array->data = new_records.data;
-    record_array->len = new_records.len;
+    records->data = new_records.data;
+    records->len = new_records.len;
 
 cleanup:
     free(line);
@@ -128,7 +128,7 @@ cleanup:
     return retcode;
 }
 
-int linefmt_read(const char *path, SeqRecordArray *record_array)
+int linefmt_read(const char *path, SeqRecordArray *records)
 {
     int retcode = FORMATS_ENOERR;
     FILE *fp = NULL;
@@ -140,7 +140,7 @@ int linefmt_read(const char *path, SeqRecordArray *record_array)
         goto cleanup;
     }
 
-    retcode = linefmt_fread(fp, record_array);
+    retcode = linefmt_fread(fp, records);
     if (retcode != FORMATS_ENOERR)
         goto cleanup;
 
@@ -151,15 +151,15 @@ cleanup:
     return retcode;
 }
 
-int linefmt_fwrite(FILE *fp, SeqRecordArray *record_array)
+int linefmt_fwrite(FILE *fp, SeqRecordArray *records)
 {
     // Check writeable
     if (fputs("", fp) == EOF)
         return FORMATS_EWRITE;
 
-    for (size_t i = 0; i < record_array->len; i++)
+    for (size_t i = 0; i < records->len; i++)
     {
-        SeqRecord *record = record_array->data + i;
+        SeqRecord *record = records->data + i;
         fputs(record->seq, fp);
         fputc('\n', fp);
     }
@@ -167,7 +167,7 @@ int linefmt_fwrite(FILE *fp, SeqRecordArray *record_array)
     return FORMATS_ENOERR;
 }
 
-int linefmt_write(const char *path, SeqRecordArray *record_array)
+int linefmt_write(const char *path, SeqRecordArray *records)
 {
     int retcode = FORMATS_ENOERR;
     FILE *fp = NULL;
@@ -179,7 +179,7 @@ int linefmt_write(const char *path, SeqRecordArray *record_array)
         goto cleanup;
     }
 
-    retcode = linefmt_fwrite(fp, record_array);
+    retcode = linefmt_fwrite(fp, records);
     if (retcode != FORMATS_ENOERR)
         goto cleanup;
 

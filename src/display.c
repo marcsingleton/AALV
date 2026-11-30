@@ -112,9 +112,9 @@ void display_header_pane(State *state, Array *buffer)
     {
         size_t record_index = offset_i + i;
         pane_cursor_ij(pane, buffer, i, 0);
-        if (record_index < active_file->record_array.len) // Has record
+        if (record_index < active_file->data.records.len) // Has record
         {
-            SeqRecord *record = &active_file->record_array.data[record_index];
+            SeqRecord *record = &active_file->data.records.data[record_index];
             display_continued_line(state, buffer,
                                    record, offset_j, strlen(record->header),
                                    display_header, pane->w - 1);
@@ -237,9 +237,9 @@ void display_sequence_pane(State *state, Array *buffer)
         size_t record_index = offset_i + i;
 
         pane_cursor_ij(pane, buffer, i, 0);
-        if (record_index < active_file->record_array.len) // Has record
+        if (record_index < active_file->data.records.len) // Has record
         {
-            SeqRecord *record = &active_file->record_array.data[record_index];
+            SeqRecord *record = &active_file->data.records.data[record_index];
             display_continued_line(state, buffer, record, offset_j, record->len, &display_sequence, pane->w);
         }
         else // No record
@@ -282,7 +282,7 @@ void display_command_pane(State *state, Array *buffer)
         n = snprintf(indices + n_indices, sizeof(indices) - n_indices,
                      "ROW %zu/%zu  ",
                      record_index + 1, // 1-based indexing
-                     active_file->record_array.len);
+                     active_file->data.records.len);
         if (n < 0)
             return;
         n_indices += n;
@@ -324,7 +324,7 @@ void display_command_pane(State *state, Array *buffer)
         Color4Bit status_bg_color = 0;
         if (state->cmd_errno == 0)
         {
-            n = snprintf(status, STATUS_LEN, "%s", active_file->file_path);
+            n = snprintf(status, STATUS_LEN, "%s", active_file->data.path);
             n_status = (n > STATUS_LEN) ? STATUS_LEN : n;
         }
         else
@@ -370,7 +370,7 @@ void display_cursor(State *state, Array *buffer)
     {
     case NORMAL:
     {
-        if (active_file->record_array.len == 0)
+        if (active_file->data.records.len == 0)
             return;
 
         LinkedScroller *scroller = &active_file->layout.scroller;
@@ -403,7 +403,7 @@ void display_cursor(State *state, Array *buffer)
         else
             display_i = cursor_i;
         size_t index_i = offset_i + display_i;
-        SeqRecord *record = &active_file->record_array.data[index_i];
+        SeqRecord *record = &active_file->data.records.data[index_i];
 
         // Set column parameters for active pane
         size_t line_len;

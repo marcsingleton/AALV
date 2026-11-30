@@ -9,7 +9,7 @@
 #include "formats.h"
 #include "sequences.h"
 
-int fasta_fread(FILE *fp, SeqRecordArray *record_array)
+int fasta_fread(FILE *fp, SeqRecordArray *records)
 {
     // Declarations
     int retcode = FORMATS_ENOERR;
@@ -38,8 +38,8 @@ int fasta_fread(FILE *fp, SeqRecordArray *record_array)
     // Check for empty files and improper formatting
     if (line_len <= 0)
     {
-        record_array->data = NULL;
-        record_array->len = 0;
+        records->data = NULL;
+        records->len = 0;
         goto cleanup;
     }
     if (line[0] != '>')
@@ -174,8 +174,8 @@ int fasta_fread(FILE *fp, SeqRecordArray *record_array)
         goto cleanup;
     }
 
-    record_array->data = new_records.data;
-    record_array->len = new_records.len;
+    records->data = new_records.data;
+    records->len = new_records.len;
 
 cleanup:
     free(line);
@@ -198,7 +198,7 @@ cleanup:
     return retcode;
 }
 
-int fasta_read(const char *path, SeqRecordArray *record_array)
+int fasta_read(const char *path, SeqRecordArray *records)
 {
     int retcode = FORMATS_ENOERR;
     FILE *fp = NULL;
@@ -210,7 +210,7 @@ int fasta_read(const char *path, SeqRecordArray *record_array)
         goto cleanup;
     }
 
-    retcode = fasta_fread(fp, record_array);
+    retcode = fasta_fread(fp, records);
     if (retcode != FORMATS_ENOERR)
         goto cleanup;
 
@@ -221,15 +221,15 @@ cleanup:
     return retcode;
 }
 
-int fasta_fwrite(FILE *fp, SeqRecordArray *record_array, const unsigned int max_len)
+int fasta_fwrite(FILE *fp, SeqRecordArray *records, const unsigned int max_len)
 {
     // Check writeable
     if (fputs("", fp) == EOF)
         return FORMATS_EWRITE;
 
-    for (size_t i = 0; i < record_array->len; i++)
+    for (size_t i = 0; i < records->len; i++)
     {
-        SeqRecord *record = record_array->data + i;
+        SeqRecord *record = records->data + i;
         fasta_write_header(fp, record->header);
         fasta_write_sequence(fp, record->seq, max_len);
     }
@@ -237,7 +237,7 @@ int fasta_fwrite(FILE *fp, SeqRecordArray *record_array, const unsigned int max_
     return FORMATS_ENOERR;
 }
 
-int fasta_write(const char *path, SeqRecordArray *record_array, const unsigned int max_len)
+int fasta_write(const char *path, SeqRecordArray *records, const unsigned int max_len)
 {
     int retcode = FORMATS_ENOERR;
     FILE *fp = NULL;
@@ -249,7 +249,7 @@ int fasta_write(const char *path, SeqRecordArray *record_array, const unsigned i
         goto cleanup;
     }
 
-    retcode = fasta_fwrite(fp, record_array, max_len);
+    retcode = fasta_fwrite(fp, records, max_len);
     if (retcode != FORMATS_ENOERR)
         goto cleanup;
 
