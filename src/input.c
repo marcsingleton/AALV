@@ -22,13 +22,16 @@ int input_read_key(Array *buffer, int fd)
     return n;
 }
 
-int input_parse_digits(Array *buffer, size_t *index, int *count)
+int input_parse_digits(Array *buffer, size_t *index, int *digits)
 {
+    if (!buffer || !index || !digits)
+        return PARSE_FAIL;
+
     size_t new_index = *index;
     if (new_index >= buffer->len)
         return PARSE_INCOMPLETE;
 
-    int new_count = 0;
+    int new_digits = 0;
     char c = *(char *)array_get(buffer, new_index);
     if (!isdigit(c))
         return PARSE_FAIL;
@@ -39,20 +42,23 @@ int input_parse_digits(Array *buffer, size_t *index, int *count)
             c = *(char *)array_get(buffer, new_index);
             if (!isdigit(c))
                 break;
-            if (new_count > (INT_MAX - (c - '0')) / 10)
+            if (new_digits > (INT_MAX - (c - '0')) / 10)
                 return PARSE_FAIL;
-            new_count = 10 * new_count + (c - '0');
+            new_digits = 10 * new_digits + (c - '0');
         }
     }
 
     *index = new_index;
-    *count = new_count;
+    *digits = new_digits;
 
     return PARSE_SUCCESS;
 }
 
 int input_parse_count(Array *buffer, size_t *index, int *count)
 {
+    if (!buffer || !index || !count)
+        return PARSE_FAIL;
+
     size_t new_index = *index;
     if (new_index >= buffer->len)
         return PARSE_INCOMPLETE;
@@ -86,6 +92,9 @@ int input_parse_count(Array *buffer, size_t *index, int *count)
 
 int input_parse_action(Array *buffer, size_t *index, Action *action, int default_count_branch)
 {
+    if (!buffer || !index || !action)
+        return PARSE_FAIL;
+
     size_t new_index = *index;
     if (new_index >= buffer->len)
         return PARSE_INCOMPLETE;
@@ -338,10 +347,6 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
 
 int input_parse_count_action(Array *buffer, size_t *index, Action *action, int *count)
 {
-    size_t new_index = *index;
-    if (new_index >= buffer->len)
-        return PARSE_INCOMPLETE;
-
     int retcode;
 
     retcode = input_parse_count(buffer, index, count);
