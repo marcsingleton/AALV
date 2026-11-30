@@ -221,7 +221,7 @@ cleanup:
     return retcode;
 }
 
-int fasta_fwrite(FILE *fp, SeqRecordArray *records, const unsigned int max_len)
+int fasta_fwrite(FILE *fp, SeqRecordArray *records, unsigned int max_len)
 {
     // Check writeable
     if (fputs("", fp) == EOF)
@@ -237,7 +237,7 @@ int fasta_fwrite(FILE *fp, SeqRecordArray *records, const unsigned int max_len)
     return FORMATS_ENOERR;
 }
 
-int fasta_write(const char *path, SeqRecordArray *records, const unsigned int max_len)
+int fasta_write(const char *path, SeqRecordArray *records, unsigned int max_len)
 {
     int retcode = FORMATS_ENOERR;
     FILE *fp = NULL;
@@ -267,7 +267,7 @@ void fasta_write_header(FILE *fp, const char *s)
     fputc('\n', fp);
 }
 
-void fasta_write_sequence(FILE *fp, const char *s, const unsigned int max_len)
+void fasta_write_sequence(FILE *fp, const char *s, unsigned int max_len)
 {
     const char *t = s; // Tracks start of unwritten sequence
     unsigned int len = 0;

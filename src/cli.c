@@ -66,7 +66,7 @@ cleanup:
 }
 
 void cli_print_long_help(unsigned int noptions, Option *options,
-                         char *program_name, char *positional_usage, char *synopsis)
+                         const char *program_name, const char *positional_usage, const char *synopsis)
 {
     unsigned int nmax;
     unsigned int nchars;
@@ -128,7 +128,8 @@ void cli_print_long_help(unsigned int noptions, Option *options,
     }
 }
 
-void cli_print_short_help(unsigned int noptions, Option *options, char *program_name, char *positional_usage)
+void cli_print_short_help(unsigned int noptions, Option *options,
+                          const char *program_name, const char *positional_usage)
 {
     printf("usage: %s", program_name);
     for (unsigned int i = 0; i < noptions; i++)
@@ -142,7 +143,7 @@ void cli_print_short_help(unsigned int noptions, Option *options, char *program_
     printf(" %s\n", positional_usage);
 }
 
-int cli_print_option_usage(Option *argument, UsageStyle usage_style, const bool brackets, const char *style_sep)
+int cli_print_option_usage(Option *argument, UsageStyle usage_style, bool brackets, const char *style_sep)
 {
     const char *arg_sep = "";
     const char *arg = "";

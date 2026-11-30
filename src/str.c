@@ -99,7 +99,7 @@ error:
     return -1;
 }
 
-void str_free_split(char **fields, const unsigned int n)
+void str_free_split(char **fields, unsigned int n)
 {
     for (unsigned int i = 0; i < n; i++)
         free(fields[i]);

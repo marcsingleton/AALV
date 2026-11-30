@@ -110,7 +110,7 @@ int state_set_divider_limits(State *state);
 int state_set_layout(State *state, unsigned int ruler_records_divider, unsigned int header_sequence_divider);
 int state_set_tick_offset(State *state, int tick_offset);
 int state_set_tick_spacing(State *state, int tick_spacing);
-int state_set_file_path(State *state, char *path);
+int state_set_file_path(State *state, const char *path);
 
 // State
 int state_init(State *state);
@@ -120,7 +120,7 @@ int state_set_active_file_index(State *state, unsigned int file_index);
 int state_new_file(State *state);
 int state_remove_file(State *state);
 int state_set_active_color_scheme(State *state, SeqColorScheme *color_scheme);
-int state_new_color_scheme(State *state, char *name, SeqType seq_type, ColorType color_type);
-int state_remove_color_scheme(State *state, char *name);
+int state_new_color_scheme(State *state, const char *name, SeqType seq_type, ColorType color_type);
+int state_remove_color_scheme(State *state, const char *name);
 
 #endif // STATE_H

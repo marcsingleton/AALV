@@ -61,58 +61,6 @@ static SeqColorScheme *parse_color_scheme_name(State *state, char *color_scheme_
 }
 
 // Public
-char *cmd_strerror(int error)
-{
-    switch ((CmdError)error)
-    {
-    case CMD_ENOERR:
-        return "No error";
-    case CMD_EARGMAX:
-        return "Exceeded maximum number of arguments";
-    case CMD_EARGNUM:
-        return "Incorrect number of arguments";
-    case CMD_EARGINV:
-        return "Invalid argument(s)";
-    case CMD_EINTPARSE:
-        return "Argument not valid integer";
-    case CMD_ERANGE:
-        return "Value out of range";
-    case CMD_ENOMEM:
-        return "Memory allocation failed";
-    case CMD_EUNKCMD:
-        return "Unknown command";
-    case CMD_EUNKARG:
-        return "Unknown option or subcommand";
-    case CMD_ESEQTYPE:
-        return "Unknown sequence type";
-    case CMD_EUNKSCHM:
-        return "Unknown color scheme";
-    case CMD_ENEWSCHM:
-        return "Failed to create color scheme";
-    case CMD_ERMSCHM:
-        return "Failed to remove color scheme";
-    case CMD_ECONFIG:
-        return "Failed to set configuration";
-    case CMD_ENOPATH:
-        return "No file path available";
-    case CMD_EUNKFMT:
-        return "Unknown file format";
-    case CMD_EOPEN:
-        return "Failed to open file";
-    case CMD_EWRITE:
-        return "Failed to write file";
-    case CMD_EINTFOP:
-        return "Failure in internal file operation";
-    case CMD_EINTIOOP:
-        return "Failure in internal io operation";
-    case CMD_EMISC:
-        return "Failure in miscellaneous operation";
-    }
-    // No default case to trigger warning for missed values
-
-    return "Unknown error";
-}
-
 char *cmd_read_command_line(int input_fd, char *prompt)
 {
     struct linenoiseState ls;
@@ -125,7 +73,7 @@ char *cmd_read_command_line(int input_fd, char *prompt)
     return line;
 }
 
-int cmd_parse_command_line(char *line, int *argc, char *argv[CMD_ARG_MAX])
+int cmd_parse_command_line(const char *line, int *argc, char *argv[CMD_ARG_MAX])
 {
     if (!line || !argc || !argv)
         return CMD_EARGINV;
@@ -194,7 +142,7 @@ int cmd_execute_command(State *state, int argc, char *argv[CMD_ARG_MAX])
     return fn(state, argc, argv);
 }
 
-int cmd_parse_execute_command_line(State *state, char *line)
+int cmd_parse_execute_command_line(State *state, const char *line)
 {
     if (!state)
         return CMD_EARGINV;
@@ -217,6 +165,58 @@ cleanup:
         free(argv[i]);
 
     return retcode;
+}
+
+char *cmd_strerror(int error)
+{
+    switch ((CmdError)error)
+    {
+    case CMD_ENOERR:
+        return "No error";
+    case CMD_EARGMAX:
+        return "Exceeded maximum number of arguments";
+    case CMD_EARGNUM:
+        return "Incorrect number of arguments";
+    case CMD_EARGINV:
+        return "Invalid argument(s)";
+    case CMD_EINTPARSE:
+        return "Argument not valid integer";
+    case CMD_ERANGE:
+        return "Value out of range";
+    case CMD_ENOMEM:
+        return "Memory allocation failed";
+    case CMD_EUNKCMD:
+        return "Unknown command";
+    case CMD_EUNKARG:
+        return "Unknown option or subcommand";
+    case CMD_ESEQTYPE:
+        return "Unknown sequence type";
+    case CMD_EUNKSCHM:
+        return "Unknown color scheme";
+    case CMD_ENEWSCHM:
+        return "Failed to create color scheme";
+    case CMD_ERMSCHM:
+        return "Failed to remove color scheme";
+    case CMD_ECONFIG:
+        return "Failed to set configuration";
+    case CMD_ENOPATH:
+        return "No file path available";
+    case CMD_EUNKFMT:
+        return "Unknown file format";
+    case CMD_EOPEN:
+        return "Failed to open file";
+    case CMD_EWRITE:
+        return "Failed to write file";
+    case CMD_EINTFOP:
+        return "Failure in internal file operation";
+    case CMD_EINTIOOP:
+        return "Failure in internal io operation";
+    case CMD_EMISC:
+        return "Failure in miscellaneous operation";
+    }
+    // No default case to trigger warning for missed values
+
+    return "Unknown error";
 }
 
 int cmd_init_command_map(void)

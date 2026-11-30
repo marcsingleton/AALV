@@ -206,7 +206,7 @@ int state_set_tick_spacing(State *state, int tick_spacing)
     return 0;
 }
 
-int state_set_file_path(State *state, char *path)
+int state_set_file_path(State *state, const char *path)
 {
     if (!state || !state->active_file || !path)
         return -1;
@@ -381,7 +381,7 @@ int state_set_active_color_scheme(State *state, SeqColorScheme *color_scheme)
     return 0;
 }
 
-int state_new_color_scheme(State *state, char *name, SeqType seq_type, ColorType color_type)
+int state_new_color_scheme(State *state, const char *name, SeqType seq_type, ColorType color_type)
 {
     if (!state || !name)
         return -1;
@@ -416,7 +416,7 @@ int state_new_color_scheme(State *state, char *name, SeqType seq_type, ColorType
     return 0;
 }
 
-int state_remove_color_scheme(State *state, char *name)
+int state_remove_color_scheme(State *state, const char *name)
 {
     if (!state || !name)
         return -1;

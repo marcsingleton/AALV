@@ -4,7 +4,7 @@
 #include "prefix.h"
 
 // Private
-static unsigned int common_prefix_len(char *s, char *t)
+static unsigned int common_prefix_len(const char *s, const char *t)
 {
     unsigned int i = 0;
     while (s[i] == t[i] && s[i] != '\0' && t[i] != '\0')
@@ -47,7 +47,7 @@ static PrefixTreeNode *prefix_tree_node_get_child(PrefixTreeNode *node, unsigned
 }
 
 // CharMap
-int char_map_init(CharMap *char_map, char *s)
+int char_map_init(CharMap *char_map, const char *s)
 {
     if (!char_map || !s)
         return -1;
@@ -70,7 +70,7 @@ int char_map_init(CharMap *char_map, char *s)
     return 0;
 }
 
-CharMap *char_map_create(char *s)
+CharMap *char_map_create(const char *s)
 {
     if (!s)
         return NULL;
@@ -89,7 +89,7 @@ CharMap *char_map_create(char *s)
     return char_map;
 }
 
-int char_map_is_in(CharMap *char_map, char *s)
+int char_map_is_in(CharMap *char_map, const char *s)
 {
     if (!char_map || !s)
         return -1;
@@ -182,7 +182,7 @@ void prefix_tree_node_destroy(PrefixTreeNode *node)
     free(node);
 }
 
-int prefix_tree_node_insert(PrefixTreeNode *node, CharMap *char_map, char *key, void *value)
+int prefix_tree_node_insert(PrefixTreeNode *node, CharMap *char_map, const char *key, const void *value)
 {
     if (!node || !char_map || !key)
         return -1;
@@ -191,7 +191,7 @@ int prefix_tree_node_insert(PrefixTreeNode *node, CharMap *char_map, char *key, 
     unsigned int key_len = strlen(key);
     while (key_index < key_len)
     {
-        char *suffix = key + key_index;
+        const char *suffix = key + key_index;
         unsigned int suffix_len = key_len - key_index;
         unsigned int prefix_len = strlen(node->prefix);
         unsigned int common_len = common_prefix_len(node->prefix, suffix);
@@ -273,7 +273,7 @@ int prefix_tree_node_insert(PrefixTreeNode *node, CharMap *char_map, char *key, 
     return 0;
 }
 
-void *prefix_tree_node_get(PrefixTreeNode *node, CharMap *char_map, char *key)
+void *prefix_tree_node_get(PrefixTreeNode *node, CharMap *char_map, const char *key)
 {
     if (!node || !char_map || !key)
         return NULL;
@@ -282,7 +282,7 @@ void *prefix_tree_node_get(PrefixTreeNode *node, CharMap *char_map, char *key)
     unsigned int key_len = strlen(key);
     while (key_index < key_len)
     {
-        char *suffix = key + key_index;
+        const char *suffix = key + key_index;
         unsigned int suffix_len = key_len - key_index;
         unsigned int prefix_len = strlen(node->prefix);
         unsigned int common_len = common_prefix_len(node->prefix, suffix);
@@ -308,7 +308,7 @@ void *prefix_tree_node_get(PrefixTreeNode *node, CharMap *char_map, char *key)
     return NULL;
 }
 
-void *prefix_tree_node_get_prefix_match(PrefixTreeNode *node, CharMap *char_map, char *key)
+void *prefix_tree_node_get_prefix_match(PrefixTreeNode *node, CharMap *char_map, const char *key)
 {
     if (!node || !char_map || !key)
         return NULL;
@@ -317,7 +317,7 @@ void *prefix_tree_node_get_prefix_match(PrefixTreeNode *node, CharMap *char_map,
     unsigned int key_len = strlen(key);
     while (key_index < key_len)
     {
-        char *suffix = key + key_index;
+        const char *suffix = key + key_index;
         unsigned int suffix_len = key_len - key_index;
         unsigned int prefix_len = strlen(node->prefix);
         unsigned int common_len = common_prefix_len(node->prefix, suffix);
@@ -349,7 +349,7 @@ void *prefix_tree_node_get_prefix_match(PrefixTreeNode *node, CharMap *char_map,
     return NULL;
 }
 
-int prefix_tree_node_delete(PrefixTreeNode *node, CharMap *char_map, char *key)
+int prefix_tree_node_delete(PrefixTreeNode *node, CharMap *char_map, const char *key)
 {
     if (!node || !char_map || !key)
         return -1;
@@ -361,7 +361,7 @@ int prefix_tree_node_delete(PrefixTreeNode *node, CharMap *char_map, char *key)
     unsigned int node_index = 0;
     while (key_index < key_len)
     {
-        char *suffix = key + key_index;
+        const char *suffix = key + key_index;
         unsigned int suffix_len = key_len - key_index;
         unsigned int prefix_len = strlen(node->prefix);
         unsigned int common_len = common_prefix_len(node->prefix, suffix);
@@ -471,7 +471,7 @@ void prefix_tree_node_print(PrefixTreeNode *node, void (*print_value_fn)(PrefixT
 }
 
 // Tree
-int prefix_tree_init(PrefixTree *tree, char *s, size_t size)
+int prefix_tree_init(PrefixTree *tree, const char *s, size_t size)
 {
     if (!tree)
         return -1;
@@ -494,7 +494,7 @@ void prefix_tree_deinit(PrefixTree *tree)
     prefix_tree_node_deinit(&tree->root);
 }
 
-PrefixTree *prefix_tree_create(char *s, size_t size)
+PrefixTree *prefix_tree_create(const char *s, size_t size)
 {
     PrefixTree *tree = malloc(sizeof(PrefixTree));
     if (!tree)
@@ -519,7 +519,7 @@ void prefix_tree_destroy(PrefixTree *tree)
     free(tree);
 }
 
-int prefix_tree_insert(PrefixTree *tree, char *key, void *value)
+int prefix_tree_insert(PrefixTree *tree, const char *key, const void *value)
 {
     if (!tree)
         return -1;
@@ -547,7 +547,7 @@ int prefix_tree_insert(PrefixTree *tree, char *key, void *value)
     return retcode;
 }
 
-void *prefix_tree_get(PrefixTree *tree, char *key)
+void *prefix_tree_get(PrefixTree *tree, const char *key)
 {
     if (!tree)
         return NULL;
@@ -563,7 +563,7 @@ void *prefix_tree_get(PrefixTree *tree, char *key)
     return value;
 }
 
-void *prefix_tree_get_prefix_match(PrefixTree *tree, char *key)
+void *prefix_tree_get_prefix_match(PrefixTree *tree, const char *key)
 {
     if (!tree)
         return NULL;
@@ -579,7 +579,7 @@ void *prefix_tree_get_prefix_match(PrefixTree *tree, char *key)
     return value;
 }
 
-int prefix_tree_delete(PrefixTree *tree, char *key)
+int prefix_tree_delete(PrefixTree *tree, const char *key)
 {
     if (!tree)
         return -1;

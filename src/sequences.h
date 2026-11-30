@@ -66,15 +66,16 @@ extern Alphabet protein_alphabet;
 extern Alphabet *base_alphabets[];
 extern unsigned int n_base_alphabets;
 
-int sequences_init_seq_record(SeqRecord *record, char *header, char *seq, char *id);
+int sequences_init_seq_record(SeqRecord *record, const char *header, const char *seq, const char *id);
 void sequences_deinit_seq_record(SeqRecord *record);
-SeqRecord *sequences_create_seq_record(char *header, char *seq, char *id);
+SeqRecord *sequences_create_seq_record(const char *header, const char *seq, const char *id);
 void sequences_destroy_seq_record(SeqRecord *record);
 
 int sequences_init_seq_records(SeqRecordArray *records, size_t len);
 void sequences_deinit_seq_records(SeqRecordArray *records);
 
-int sequences_init_alphabet(Alphabet *alphabet, char *name, char *syms, char *gaps, bool case_sensitive);
+int sequences_init_alphabet(Alphabet *alphabet,
+                            const char *name, const char *syms, const char *gaps, bool case_sensitive);
 void sequences_deinit_alphabet(Alphabet *alphabet);
 int sequences_init_base_alphabets(void);
 void sequences_deinit_base_alphabets(void);
@@ -87,13 +88,13 @@ void sequences_deinit_unaligned_indices_array(UnalignedIndicesArray *indices_arr
 int sequences_index_nongap_syms(Alphabet *alphabet, SeqRecord *record, UnalignedIndices *unaligned_indices);
 int sequences_sym_in_alphabet(Alphabet *alphabet, char sym);
 int sequences_sym_is_gap(Alphabet *alphabet, char sym);
-int sequences_seq_in_alphabet(Alphabet *alphabet, char *seq);
-int sequences_seq_is_rna(char *seq);
-int sequences_seq_is_dna(char *seq);
-int sequences_seq_is_nucleic(char *seq);
-int sequences_seq_is_protein(char *seq);
+int sequences_seq_in_alphabet(Alphabet *alphabet, const char *seq);
+int sequences_seq_is_rna(const char *seq);
+int sequences_seq_is_dna(const char *seq);
+int sequences_seq_is_nucleic(const char *seq);
+int sequences_seq_is_protein(const char *seq);
 
-SeqType sequences_seq_to_seq_type(char *seq);
+SeqType sequences_seq_to_seq_type(const char *seq);
 Alphabet *sequences_seq_type_to_alphabet(SeqType type);
 
 #endif // SEQUENCES_H

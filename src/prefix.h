@@ -30,15 +30,15 @@ typedef struct
     CharMap char_map;
 } PrefixTree;
 
-int prefix_tree_init(PrefixTree *tree, char *s, size_t size);
+int prefix_tree_init(PrefixTree *tree, const char *s, size_t size);
 void prefix_tree_deinit(PrefixTree *tree);
-PrefixTree *prefix_tree_create(char *s, size_t size);
+PrefixTree *prefix_tree_create(const char *s, size_t size);
 void prefix_tree_destroy(PrefixTree *tree);
 
-int prefix_tree_insert(PrefixTree *tree, char *key, void *value);
-void *prefix_tree_get(PrefixTree *tree, char *key);
-void *prefix_tree_get_prefix_match(PrefixTree *tree, char *key);
-int prefix_tree_delete(PrefixTree *tree, char *key);
+int prefix_tree_insert(PrefixTree *tree, const char *key, const void *value);
+void *prefix_tree_get(PrefixTree *tree, const char *key);
+void *prefix_tree_get_prefix_match(PrefixTree *tree, const char *key);
+int prefix_tree_delete(PrefixTree *tree, const char *key);
 void prefix_tree_print(PrefixTree *tree, void (*print_value_fn)(PrefixTreeNode *));
 
 #endif // PREFIX_H

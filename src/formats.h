@@ -19,6 +19,6 @@ typedef enum
     FORMATS_EWRITE,     // Format write
 } FormatsError;
 
-int formats_line_is_empty(char *line, ssize_t line_len);
+int formats_line_is_empty(const char *line, ssize_t line_len);
 
 #endif // FORMATS_H

@@ -60,7 +60,7 @@ int argparse_options(int argc, char *argv[],
                      const char *short_options, const struct option *long_options,
                      unsigned int *n_format_args, char ***format_args_ptr,
                      unsigned int *n_seq_type_args, char ***seq_type_args_ptr,
-                     char *program_name, char *positional_usage, char *synopsis)
+                     const char *program_name, const char *positional_usage, const char *synopsis)
 {
     while (1)
     {

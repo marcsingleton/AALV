@@ -36,7 +36,7 @@ Alphabet *base_alphabets[] = {
 };
 unsigned int n_base_alphabets = sizeof(base_alphabets) / sizeof(Alphabet *);
 
-int sequences_init_seq_record(SeqRecord *record, char *header, char *seq, char *id)
+int sequences_init_seq_record(SeqRecord *record, const char *header, const char *seq, const char *id)
 {
     if (!record || !header || !seq || !id)
         return -1;
@@ -67,7 +67,7 @@ void sequences_deinit_seq_record(SeqRecord *record)
     record->type = SEQ_TYPE_UNSPECIFIED;
 }
 
-SeqRecord *sequences_create_seq_record(char *header, char *seq, char *id)
+SeqRecord *sequences_create_seq_record(const char *header, const char *seq, const char *id)
 {
     SeqRecord *record = malloc(sizeof(SeqRecord));
     if (!record)
@@ -109,7 +109,8 @@ void sequences_deinit_seq_records(SeqRecordArray *records)
     records->len = 0;
 }
 
-int sequences_init_alphabet(Alphabet *alphabet, char *name, char *syms, char *gaps, bool case_sensitive)
+int sequences_init_alphabet(Alphabet *alphabet,
+                            const char *name, const char *syms, const char *gaps, bool case_sensitive)
 {
     if (!alphabet || !name || !syms || !gaps)
         return -1;
@@ -124,7 +125,7 @@ int sequences_init_alphabet(Alphabet *alphabet, char *name, char *syms, char *ga
     for (unsigned int i = 0; i < CHAR_MAX; i++)
         test_alphabet.index_map[i] = -1;
     unsigned short len = 0;
-    for (char *sym = syms; *sym != '\0'; sym++)
+    for (const char *sym = syms; *sym != '\0'; sym++)
     {
         if (!isascii(*sym))
             goto error;
@@ -158,7 +159,7 @@ int sequences_init_alphabet(Alphabet *alphabet, char *name, char *syms, char *ga
     }
 
     // Check gaps
-    for (char *sym = gaps; *sym != '\0'; sym++)
+    for (const char *sym = gaps; *sym != '\0'; sym++)
         if (sequences_sym_in_alphabet(&test_alphabet, *sym) < 1)
             goto error;
 
@@ -302,11 +303,11 @@ int sequences_sym_is_gap(Alphabet *alphabet, char sym)
     return 0;
 }
 
-int sequences_seq_in_alphabet(Alphabet *alphabet, char *seq)
+int sequences_seq_in_alphabet(Alphabet *alphabet, const char *seq)
 {
     if (!alphabet || !seq)
         return -1;
-    for (char *sym = seq; *sym != '\0'; sym++)
+    for (const char *sym = seq; *sym != '\0'; sym++)
     {
         int retcode = sequences_sym_in_alphabet(alphabet, *sym);
         if (retcode < 1)
@@ -315,27 +316,27 @@ int sequences_seq_in_alphabet(Alphabet *alphabet, char *seq)
     return 1;
 }
 
-int sequences_seq_is_rna(char *seq)
+int sequences_seq_is_rna(const char *seq)
 {
     return sequences_seq_in_alphabet(&rna_alphabet, seq);
 }
 
-int sequences_seq_is_dna(char *seq)
+int sequences_seq_is_dna(const char *seq)
 {
     return sequences_seq_in_alphabet(&dna_alphabet, seq);
 }
 
-int sequences_seq_is_nucleic(char *seq)
+int sequences_seq_is_nucleic(const char *seq)
 {
     return sequences_seq_in_alphabet(&nucleic_alphabet, seq);
 }
 
-int sequences_seq_is_protein(char *seq)
+int sequences_seq_is_protein(const char *seq)
 {
     return sequences_seq_in_alphabet(&protein_alphabet, seq);
 }
 
-SeqType sequences_seq_to_seq_type(char *seq)
+SeqType sequences_seq_to_seq_type(const char *seq)
 {
     int is_rna = sequences_seq_is_rna(seq);
     int is_dna = sequences_seq_is_dna(seq);
