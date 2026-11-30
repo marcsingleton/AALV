@@ -14,7 +14,8 @@ int input_read_key(Array *buffer, int fd)
     int n = 0;
     if (read(fd, &c, 1) > 0)
     {
-        array_append(buffer, &c);
+        if (array_append(buffer, &c) != 0)
+            return -1;
         n++;
     }
 

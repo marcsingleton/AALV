@@ -541,7 +541,8 @@ int execute_user_config(State *state)
 
 int execute_normal_mode(State *state, Array *read_buffer, int input_fd)
 {
-    input_read_key(read_buffer, input_fd);
+    if (input_read_key(read_buffer, input_fd) < 0)
+        return -1;
 
     int count;
     Action action;
