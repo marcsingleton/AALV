@@ -104,16 +104,20 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
     switch (c)
     {
     case ESC:
-        if (new_index + 1 < buffer->len && *(char *)array_get(buffer, new_index + 1) == ESC) // Special case: Error on two escapes
-            return PARSE_FAIL;
-        if (new_index + 2 >= buffer->len) // Otherwise wait for complete escape sequence
+        if (++new_index >= buffer->len)
             return PARSE_INCOMPLETE;
-
-        c = *(char *)array_get(buffer, new_index + 1);
-        if (c != '[')
+        c = *(char *)array_get(buffer, new_index);
+        switch (c)
+        {
+        case '[': // Expect escape sequence
+            break;
+        default:
             return PARSE_FAIL;
+        }
 
-        c = *(char *)array_get(buffer, new_index + 2);
+        if (++new_index >= buffer->len)
+            return PARSE_INCOMPLETE;
+        c = *(char *)array_get(buffer, new_index);
         switch (c)
         {
         case 'A':
@@ -201,9 +205,9 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
         new_action.args = VOID_ARG;
         break;
     case 'g':
-        if (new_index + 1 >= buffer->len)
+        if (++new_index >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index + 1);
+        c = *(char *)array_get(buffer, new_index);
         switch (c)
         {
         case 'g':
@@ -259,9 +263,9 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
         new_action.args = VOID_ARG;
         break;
     case 'z':
-        if (new_index + 1 >= buffer->len)
+        if (++new_index >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index + 1);
+        c = *(char *)array_get(buffer, new_index);
         switch (c)
         {
         case 'z':
@@ -302,21 +306,21 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
         break;
     case CTRL('w'):
         // A little inelegant, but it's only twice
-        if (new_index + 1 >= buffer->len)
+        if (++new_index >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index + 1);
+        c = *(char *)array_get(buffer, new_index);
         if (c != ESC)
             return PARSE_FAIL;
 
-        if (new_index + 2 >= buffer->len)
+        if (++new_index >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index + 2);
+        c = *(char *)array_get(buffer, new_index);
         if (c != '[')
             return PARSE_FAIL;
 
-        if (new_index + 3 >= buffer->len)
+        if (++new_index >= buffer->len)
             return PARSE_INCOMPLETE;
-        c = *(char *)array_get(buffer, new_index + 3);
+        c = *(char *)array_get(buffer, new_index);
         switch (c)
         {
         case 'C':
