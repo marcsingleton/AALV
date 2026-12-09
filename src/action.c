@@ -294,23 +294,20 @@ void action_move_first_row(State *state)
     scroller_move_first_row(scroller, active_file->data.records.len);
 }
 
-void action_move_last_row(State *state)
+void action_move_to_or_last_row(State *state, int count, int is_null)
 {
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
-    scroller_move_last_row(scroller, active_file->data.records.len);
-}
+    if (is_null == 1)
+        scroller_move_last_row(scroller, active_file->data.records.len);
+    else
+    {
+        if (count <= 0) // Non-positive as row 1
+            count = 1;
+        count--; // 0-indexed
 
-void action_move_to_row(State *state, int count)
-{
-    FileState *active_file = state->active_file;
-    LinkedScroller *scroller = &active_file->layout.scroller;
-
-    if (count <= 0) // Non-positive as row 1
-        count = 1;
-    count--; // 0-indexed
-
-    scroller_move_to_row(scroller, active_file->data.records.len, count);
+        scroller_move_to_row(scroller, active_file->data.records.len, count);
+    }
 }
 
 void action_move_top_edge(State *state)

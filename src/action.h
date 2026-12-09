@@ -17,12 +17,14 @@ typedef union
 {
     void (*void_arg)(State *);
     void (*int_arg)(State *, int);
+    void (*int_int_arg)(State *, int, int);
 } ActionFunction;
 
 typedef enum
 {
     VOID_ARG = 0,
     INT_ARG,
+    INT_INT_ARG,
 } ActionArguments;
 
 typedef struct
@@ -50,8 +52,7 @@ void action_move_to_column(State *state, int count);
 void action_move_first_non_gap_or_non_whitespace(State *state);
 void action_move_last_non_gap_or_non_whitespace(State *state);
 void action_move_first_row(State *state);
-void action_move_last_row(State *state);
-void action_move_to_row(State *state, int count);
+void action_move_to_or_last_row(State *state, int count, int is_null);
 void action_move_top_edge(State *state);
 void action_move_bottom_edge(State *state);
 void action_move_right_edge(State *state);

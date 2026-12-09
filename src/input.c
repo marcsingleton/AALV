@@ -54,7 +54,7 @@ int input_parse_digits(Array *buffer, size_t *index, int *digits)
     return PARSE_SUCCESS;
 }
 
-int input_parse_count(Array *buffer, size_t *index, int *count)
+int input_parse_count(Array *buffer, size_t *index, int *count, int *is_null)
 {
     if (!buffer || !index || !count)
         return PARSE_FAIL;
@@ -64,24 +64,39 @@ int input_parse_count(Array *buffer, size_t *index, int *count)
         return PARSE_INCOMPLETE;
 
     int sign;
+    int digits;
     char c = *(char *)array_get(buffer, new_index);
     if (c == '+' || c == '-')
     {
         sign = (c == '+') ? 1 : -1;
         new_index++;
+        int retcode = input_parse_digits(buffer, &new_index, &digits);
+        switch (retcode)
+        {
+        case PARSE_SUCCESS:
+            *is_null = 0;
+            break;
+        case PARSE_INCOMPLETE:
+        case PARSE_FAIL:
+            return retcode;
+        }
     }
     else
-        sign = 1;
-
-    int digits;
-    int retcode = input_parse_digits(buffer, &new_index, &digits);
-    switch (retcode)
     {
-    case PARSE_SUCCESS:
-        break;
-    case PARSE_INCOMPLETE:
-    case PARSE_FAIL:
-        return retcode;
+        sign = 1;
+        int retcode = input_parse_digits(buffer, &new_index, &digits);
+        switch (retcode)
+        {
+        case PARSE_SUCCESS:
+            *is_null = 0;
+            break;
+        case PARSE_INCOMPLETE:
+            return retcode;
+        case PARSE_FAIL:
+            digits = 1;
+            *is_null = 1;
+            break;
+        }
     }
 
     *index = new_index;
@@ -90,7 +105,7 @@ int input_parse_count(Array *buffer, size_t *index, int *count)
     return PARSE_SUCCESS;
 }
 
-int input_parse_action(Array *buffer, size_t *index, Action *action, int default_count_branch)
+int input_parse_action(Array *buffer, size_t *index, Action *action)
 {
     if (!buffer || !index || !action)
         return PARSE_FAIL;
@@ -239,16 +254,8 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
         }
         break;
     case 'G':
-        if (default_count_branch == 1)
-        {
-            new_action.fn.void_arg = action_move_last_row;
-            new_action.args = VOID_ARG;
-        }
-        else
-        {
-            new_action.fn.int_arg = action_move_to_row;
-            new_action.args = INT_ARG;
-        }
+        new_action.fn.int_int_arg = action_move_to_or_last_row;
+        new_action.args = INT_INT_ARG;
         break;
     case 'H':
         new_action.fn.void_arg = action_move_top_edge;
@@ -349,11 +356,11 @@ int input_parse_action(Array *buffer, size_t *index, Action *action, int default
     return PARSE_SUCCESS;
 }
 
-int input_parse_count_action(Array *buffer, size_t *index, Action *action, int *count)
+int input_parse_count_action(Array *buffer, size_t *index, Action *action, int *count, int *is_null)
 {
     int retcode;
 
-    retcode = input_parse_count(buffer, index, count);
+    retcode = input_parse_count(buffer, index, count, is_null);
     switch (retcode)
     {
     case PARSE_SUCCESS:
@@ -363,28 +370,17 @@ int input_parse_count_action(Array *buffer, size_t *index, Action *action, int *
         return retcode;
     }
 
-    retcode = input_parse_action(buffer, index, action, 0);
+    retcode = input_parse_action(buffer, index, action);
 
     return retcode;
 }
 
-int input_parse_buffer(Array *buffer, Action *action, int *count)
+int input_parse_buffer(Array *buffer, Action *action, int *count, int *is_null)
 {
     size_t index = 0;
 
-    int retcode1 = input_parse_action(buffer, &index, action, 1);
-    switch (retcode1)
-    {
-    case PARSE_SUCCESS:
-        *count = 1;
-        return PARSE_SUCCESS;
-    case PARSE_INCOMPLETE:
-    case PARSE_FAIL:
-        break;
-    }
-
-    int retcode2 = input_parse_count_action(buffer, &index, action, count);
-    switch (retcode2)
+    int retcode = input_parse_count_action(buffer, &index, action, count, is_null);
+    switch (retcode)
     {
     case PARSE_SUCCESS:
         return PARSE_SUCCESS;
@@ -393,13 +389,10 @@ int input_parse_buffer(Array *buffer, Action *action, int *count)
         break;
     }
 
-    if (retcode1 == PARSE_FAIL && retcode2 == PARSE_FAIL)
-        return PARSE_FAIL;
-    else
-        return PARSE_INCOMPLETE;
+    return retcode;
 }
 
-int input_execute_action(State *state, Action *action, int count)
+int input_execute_action(State *state, Action *action, int count, int is_null)
 {
     switch (action->args)
     {
@@ -412,8 +405,13 @@ int input_execute_action(State *state, Action *action, int count)
     case INT_ARG:
     {
         void (*fn)(State *, int) = action->fn.int_arg;
-        int arg = count;
-        fn(state, arg);
+        fn(state, count);
+        break;
+    }
+    case INT_INT_ARG:
+    {
+        void (*fn)(State *, int, int) = action->fn.int_int_arg;
+        fn(state, count, is_null);
         break;
     }
     }
