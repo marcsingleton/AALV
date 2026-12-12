@@ -33,7 +33,7 @@ int input_parse_digits(Array *buffer, size_t *index, int *digits)
 
     int new_digits = 0;
     char c = *(char *)array_get(buffer, new_index);
-    if (!isdigit(c))
+    if (!isdigit(c) || c == '0')
         return PARSE_FAIL;
     else
     {
