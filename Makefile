@@ -50,7 +50,7 @@ $(BUILD_DIR)/linenoise.o: $(LINENOISE_DIR)/linenoise.c | $(BUILD_DIR)
 tests: $(TESTS_TARGETS)
 
 $(BUILD_DIR)/test_%: $(TESTS_DIR)/test_%.c $(TESTS_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $^ -I$(SRC_DIR) -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -I$(SRC_DIR) -o $@
 	@echo
 	$@
 	@echo
