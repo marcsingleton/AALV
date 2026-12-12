@@ -535,6 +535,7 @@ int prefix_tree_insert(PrefixTree *tree, const char *key, const void *value)
         {
             free(new_prefix);
             free(new_value);
+            return -1;
         }
         memcpy(new_value, value, node->size);
         node->prefix = new_prefix;
