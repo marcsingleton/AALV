@@ -33,6 +33,8 @@ ifeq ($(OS), Linux)
 	CPPFLAGS += -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE -D_DEFAULT_SOURCE
 endif
 
+.PHONY: all tests clean
+
 # src rules
 all: $(SRC_TARGET)
 
@@ -46,7 +48,6 @@ $(BUILD_DIR)/linenoise.o: $(LINENOISE_DIR)/linenoise.c | $(BUILD_DIR)
 	$(CC) -c $< -o $@
 
 # tests rules
-.PHONY: tests
 tests: $(TESTS_TARGETS)
 
 $(BUILD_DIR)/test_%: $(TESTS_DIR)/test_%.c $(TESTS_OBJS) | $(BUILD_DIR)
@@ -59,6 +60,5 @@ $(BUILD_DIR)/test_%: $(TESTS_DIR)/test_%.c $(TESTS_OBJS) | $(BUILD_DIR)
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 
-.PHONY: clean
 clean:
 	@rm -rf $(BUILD_DIR)
