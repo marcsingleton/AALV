@@ -8,17 +8,15 @@
 
 #define UINT_STR_MAX 3 * sizeof(UINT_MAX)
 
-int TERMINAL_FILENO = STDIN_FILENO;
-
-int terminal_get_termios(struct termios *termios_p)
+int terminal_get_termios(int fd, struct termios *termios_p)
 {
-    return tcgetattr(TERMINAL_FILENO, termios_p);
+    return tcgetattr(fd, termios_p);
 }
 
-int terminal_get_window_size(unsigned int *rows, unsigned int *cols)
+int terminal_get_window_size(int fd, unsigned int *rows, unsigned int *cols)
 {
     struct winsize ws;
-    if (ioctl(TERMINAL_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0)
+    if (ioctl(fd, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0)
         return -1;
     else
     {
@@ -28,50 +26,50 @@ int terminal_get_window_size(unsigned int *rows, unsigned int *cols)
     }
 }
 
-int terminal_enable_raw_mode(struct termios *old_termios)
+int terminal_enable_raw_mode(int fd, struct termios *old_termios)
 {
-    if (old_termios && terminal_get_termios(old_termios) != 0)
+    if (old_termios && terminal_get_termios(fd, old_termios) != 0)
         return -1;
     struct termios raw_termios = *old_termios; // Copy current settings to raw;
     cfmakeraw(&raw_termios);
-    return tcsetattr(TERMINAL_FILENO, TCSAFLUSH, &raw_termios);
+    return tcsetattr(fd, TCSAFLUSH, &raw_termios);
 }
 
-int terminal_disable_raw_mode(struct termios *old_termios)
+int terminal_disable_raw_mode(int fd, struct termios *old_termios)
 {
-    return tcsetattr(TERMINAL_FILENO, TCSAFLUSH, old_termios);
+    return tcsetattr(fd, TCSAFLUSH, old_termios);
 }
 
-int terminal_set_blocking_read(void)
+int terminal_set_blocking_read(int fd)
 {
     struct termios termios;
-    if (tcgetattr(TERMINAL_FILENO, &termios) == -1)
+    if (tcgetattr(fd, &termios) == -1)
         return -1;
     termios.c_cc[VMIN] = 1;
     termios.c_cc[VTIME] = 0;
-    return tcsetattr(TERMINAL_FILENO, TCSAFLUSH, &termios);
+    return tcsetattr(fd, TCSAFLUSH, &termios);
 }
 
-int terminal_set_nonblocking_read(void)
+int terminal_set_nonblocking_read(int fd)
 {
     struct termios termios;
-    if (tcgetattr(TERMINAL_FILENO, &termios) == -1)
+    if (tcgetattr(fd, &termios) == -1)
         return -1;
     termios.c_cc[VMIN] = 0;
     termios.c_cc[VTIME] = 0;
-    return tcsetattr(TERMINAL_FILENO, TCSAFLUSH, &termios);
+    return tcsetattr(fd, TCSAFLUSH, &termios);
 }
 
-void terminal_use_alternate_buffer(void)
+void terminal_use_alternate_buffer(int fd)
 {
     char s[] = "\x1b[?1049h";
-    write(STDOUT_FILENO, s, sizeof(s) - 1);
+    write(fd, s, sizeof(s) - 1);
 }
 
-void terminal_use_normal_buffer(void)
+void terminal_use_normal_buffer(int fd)
 {
     char s[] = "\x1b[?1049l";
-    write(STDOUT_FILENO, s, sizeof(s) - 1);
+    write(fd, s, sizeof(s) - 1);
 }
 
 void terminal_cursor_up(Array *buffer)

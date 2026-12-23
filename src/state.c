@@ -264,7 +264,7 @@ int state_set_terminal_size(State *state)
         return -1;
 
     unsigned int rows, cols;
-    if (terminal_get_window_size(&rows, &cols) != 0)
+    if (terminal_get_window_size(state->input_fd, &rows, &cols) != 0)
         return -1;
     state->terminal_rows = rows;
     state->terminal_cols = cols;

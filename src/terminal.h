@@ -10,8 +10,6 @@
  * Terminal interface
  */
 
-extern int TERMINAL_FILENO;
-
 typedef enum
 {
     FG_BLACK = 30,
@@ -50,14 +48,14 @@ typedef enum
 
 typedef uint8_t Color8Bit;
 
-int terminal_get_termios(struct termios *termios_p);
-int terminal_get_window_size(unsigned int *rows, unsigned int *cols);
-int terminal_enable_raw_mode(struct termios *old_termios);
-int terminal_disable_raw_mode(struct termios *old_termios);
-int terminal_set_blocking_read(void);
-int terminal_set_nonblocking_read(void);
-void terminal_use_alternate_buffer(void);
-void terminal_use_normal_buffer(void);
+int terminal_get_termios(int fd, struct termios *termios_p);
+int terminal_get_window_size(int fd, unsigned int *rows, unsigned int *cols);
+int terminal_enable_raw_mode(int fd, struct termios *old_termios);
+int terminal_disable_raw_mode(int fd, struct termios *old_termios);
+int terminal_set_blocking_read(int fd);
+int terminal_set_nonblocking_read(int fd);
+void terminal_use_alternate_buffer(int fd);
+void terminal_use_normal_buffer(int fd);
 void terminal_cursor_up(Array *buffer);
 void terminal_cursor_down(Array *buffer);
 void terminal_cursor_right(Array *buffer);

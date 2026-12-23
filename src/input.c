@@ -419,18 +419,18 @@ int input_execute_action(State *state, Action *action, int count, int is_null)
     return 0;
 }
 
-void input_write_buffer_flush(Array *write_buffer)
+void input_write_buffer_flush(Array *write_buffer, int fd)
 {
-    write(STDOUT_FILENO, write_buffer->data, write_buffer->len);
+    write(fd, write_buffer->data, write_buffer->len);
     write_buffer->len = 0;
 }
 
-void input_read_buffer_flush(Array *read_buffer)
+void input_read_buffer_flush(Array *read_buffer, int fd)
 {
     char c;
-    terminal_set_nonblocking_read();
-    while (read(TERMINAL_FILENO, &c, 1) > 0)
+    terminal_set_nonblocking_read(fd);
+    while (read(fd, &c, 1) > 0)
         ;
-    terminal_set_blocking_read();
+    terminal_set_blocking_read(fd);
     read_buffer->len = 0;
 }

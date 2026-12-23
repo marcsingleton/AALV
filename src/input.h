@@ -28,7 +28,7 @@ int input_parse_count(Array *buffer, size_t *index, int *count, int *is_null);
 int input_parse_action(Array *buffer, size_t *index, Action *action);
 int input_parse_buffer(Array *buffer, Action *action, int *count, int *is_null);
 int input_execute_action(State *state, Action *action, int count, int is_null);
-void input_write_buffer_flush(Array *write_buffer);
-void input_read_buffer_flush(Array *read_buffer);
+void input_write_buffer_flush(Array *write_buffer, int fd);
+void input_read_buffer_flush(Array *read_buffer, int fd);
 
 #endif // INPUT_H
