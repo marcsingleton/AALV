@@ -25,20 +25,11 @@
 #include "str.h"
 #include "terminal.h"
 
-const char *INVOCATION_NAME;
-
-State state;
-
-Array read_buffer;
-Array write_buffer;
-
-struct termios restore_termios;
-
 volatile sig_atomic_t winch_flag;
 volatile sig_atomic_t tstp_flag;
 volatile sig_atomic_t cont_flag;
 
-void cleanup(void);
+int app(int argc, char *argv[]);
 
 void handle_sigwinch(int signum);
 void handle_sigtstp(int signum);
@@ -56,39 +47,60 @@ int execute_user_config(State *state);
 int execute_normal_mode(State *state, Array *read_buffer);
 int execute_command_mode(State *state);
 
-// Main
 int main(int argc, char *argv[])
 {
+    return app(argc, argv);
+}
+
+int app(int argc, char *argv[])
+{
+    int status = EXIT_SUCCESS;
     int retcode = 0; // Generic return code for various functions
-    atexit(&cleanup);
+
+    char *invocation_name;
+    struct termios restore_termios = {0};
+
+    State state = {0};
+    Array read_buffer = {0};
+    Array write_buffer = {0};
+
+    struct option *long_options = NULL;
+    char *short_options = NULL;
+    unsigned int n_format_args = 0;
+    char **format_args = NULL;
+    unsigned int n_seq_type_args = 0;
+    char **seq_type_args = NULL;
 
     // Get invocation name
     if (argv[0])
     {
         char *s = strrchr(argv[0], '/');
         if (!s)
-            INVOCATION_NAME = argv[0];
+            invocation_name = argv[0];
         else
-            INVOCATION_NAME = s + 1; // Exclude /
+            invocation_name = s + 1; // Exclude /
     }
     else
-        INVOCATION_NAME = "?";
+        invocation_name = "?";
 
     // Register handlers
     if (register_sigwinch_handler() == -1)
     {
-        error_printf("%s: Failed to register WINCH signal handler\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to register WINCH signal handler\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
     if (register_sigtstp_handler() == -1)
     {
-        error_printf("%s: Failed to register TSTP signal handler\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to register TSTP signal handler\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
     if (register_sigcont_handler() == -1)
     {
-        error_printf("%s: Failed to register CONT signal handler\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to register CONT signal handler\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
 
     // Set input descriptors
@@ -97,8 +109,9 @@ int main(int argc, char *argv[])
         state.terminal_fd = open("/dev/tty", O_RDONLY);
         if (state.terminal_fd == -1)
         {
-            error_printf("%s: Failed to open /dev/tty for reading commands\n", INVOCATION_NAME);
-            return EXIT_FAILURE;
+            error_printf("%s: Failed to open /dev/tty for reading commands\n", invocation_name);
+            status = EXIT_FAILURE;
+            goto cleanup;
         }
     }
     else
@@ -107,37 +120,43 @@ int main(int argc, char *argv[])
     // Initialize modules
     if (sequences_init_base_alphabets() != 0)
     {
-        error_printf("%s: Failed to initialize alphabets\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to initialize alphabets\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     };
     if (schemes_init_base() != 0)
     {
-        error_printf("%s: Failed to initialize base color schemes\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to initialize base color schemes\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
     if (cmd_init_command_map() != 0)
     {
-        error_printf("%s: Failed to initialize command map\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to initialize command map\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
 
     // Initialize buffers
     if (array_init(&read_buffer, sizeof(char)) != 0)
     {
-        error_printf("%s: Failed to initialize read buffer\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to initialize read buffer\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     };
     if (array_init(&write_buffer, sizeof(char)) != 0)
     {
-        error_printf("%s: Failed to initialize write buffer\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to initialize write buffer\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     };
 
     // Initialize state
     if (state_init(&state) != 0)
     {
-        error_printf("%s: Failed to initialize state\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to initialize state\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     };
     execute_user_config(&state);
 
@@ -166,21 +185,22 @@ int main(int argc, char *argv[])
     }
 
     // Prepare options
-    struct option long_options[noptions + 1]; // Extra struct of 0s to mark end
-    long_options[noptions] = (struct option){0};
-    char *short_options = NULL;
+    long_options = calloc(noptions + 1, sizeof(struct option)); // Extra struct of 0s to mark end
+    if (!long_options)
+    {
+        error_printf("%s: Failed to allocate long options\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
+    }
     retcode = cli_prepare_options(noptions, options, &short_options, long_options);
     if (retcode != 0)
     {
-        error_printf("%s: Failed to prepare options\n", INVOCATION_NAME);
-        return retcode;
+        error_printf("%s: Failed to prepare options\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
 
     // Parse options
-    unsigned int n_format_args = 0;
-    char **format_args = NULL;
-    unsigned int n_seq_type_args = 0;
-    char **seq_type_args = NULL;
     retcode = argparse_options(argc, argv,
                                noptions, options,
                                n_format_options, format_options,
@@ -188,11 +208,13 @@ int main(int argc, char *argv[])
                                short_options, long_options,
                                &n_format_args, &format_args,
                                &n_seq_type_args, &seq_type_args,
-                               PROGRAM_NAME, INVOCATION_NAME,
+                               PROGRAM_NAME, invocation_name,
                                positional_usage, synopsis);
-    free(short_options);
     if (retcode != 0) // "Expected" exit == -1 and "unexpected" exit < -1
-        return (retcode == -1) ? EXIT_SUCCESS : EXIT_FAILURE;
+    {
+        status = (retcode == -1) ? EXIT_SUCCESS : EXIT_FAILURE;
+        goto cleanup;
+    }
     unsigned int n_positional_args = argc - optind;
     char **positional_args = argv + optind;
 
@@ -205,14 +227,16 @@ int main(int argc, char *argv[])
     {
         if (state_new_file(&state) != 0)
         {
-            error_printf("%s: Failed to allocate memory to load file\n", INVOCATION_NAME);
-            return EXIT_FAILURE;
+            error_printf("%s: Failed to allocate memory to load file\n", invocation_name);
+            status = EXIT_FAILURE;
+            goto cleanup;
         }
 
         if (state_set_file_path(&state, "") != 0)
         {
-            error_printf("%s: Failed to allocate memory to store file path\n", INVOCATION_NAME);
-            return EXIT_FAILURE;
+            error_printf("%s: Failed to allocate memory to store file path\n", invocation_name);
+            status = EXIT_FAILURE;
+            goto cleanup;
         }
     }
     else
@@ -223,8 +247,9 @@ int main(int argc, char *argv[])
             state_new_file(&state);
             if (state.nfiles != file_index + 1)
             {
-                error_printf("%s: Failed to allocate memory to load file\n", INVOCATION_NAME);
-                return EXIT_FAILURE;
+                error_printf("%s: Failed to allocate memory to load file\n", invocation_name);
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
             FileState *file = state.files + file_index;
 
@@ -236,8 +261,9 @@ int main(int argc, char *argv[])
                 path = positional_args[file_index];
             if (state_set_file_path(&state, path) != 0)
             {
-                error_printf("%s: Failed to allocate memory to store file path\n", INVOCATION_NAME);
-                return EXIT_FAILURE;
+                error_printf("%s: Failed to allocate memory to store file path\n", invocation_name);
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
 
             // Get CLI args
@@ -255,15 +281,17 @@ int main(int argc, char *argv[])
                 format_arg = io_get_path_extension(path);
                 if (!format_arg)
                 {
-                    error_printf("%s: %s: No format argument or extension\n", INVOCATION_NAME, file->data.path);
-                    return EXIT_FAILURE;
+                    error_printf("%s: %s: No format argument or extension\n", invocation_name, file->data.path);
+                    status = EXIT_FAILURE;
+                    goto cleanup;
                 }
             }
             FileReader reader = io_get_reader(format_arg, n_format_options, format_options);
             if (!reader)
             {
-                error_printf("%s: %s: Unknown extension\n", INVOCATION_NAME, file->data.path);
-                return EXIT_FAILURE;
+                error_printf("%s: %s: Unknown extension\n", invocation_name, file->data.path);
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
 
             // Open file
@@ -272,49 +300,49 @@ int main(int argc, char *argv[])
                 fp = stdin;
             else if (!(fp = fopen(file->data.path, "r")))
             {
-                error_printf("%s: %s: %s\n", INVOCATION_NAME, file->data.path, strerror(errno));
-                return EXIT_FAILURE;
+                error_printf("%s: %s: %s\n", invocation_name, file->data.path, strerror(errno));
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
 
             // Load seqs
             retcode = io_load_seqs(file, fp, reader);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to load sequences in %s\n", INVOCATION_NAME, file->data.path);
-                return EXIT_FAILURE;
+                error_printf("%s: Failed to load sequences in %s\n", invocation_name, file->data.path);
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
 
             // Close file
-            retcode = fclose(fp);
+            retcode = fclose(fp); // Can leak fd if fails before here
             if (retcode != 0)
             {
-                error_printf("%s: %s: %s\n", INVOCATION_NAME, file->data.path, strerror(errno));
-                return EXIT_FAILURE;
+                error_printf("%s: %s: %s\n", invocation_name, file->data.path, strerror(errno));
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
 
             // Set seq types
             retcode = io_set_seq_types(file, seq_type_arg, state.config.nucleic_tiebreak_len);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to set sequence types in %s\n", INVOCATION_NAME, file->data.path);
-                return EXIT_FAILURE;
+                error_printf("%s: Failed to set sequence types in %s\n", invocation_name, file->data.path);
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
 
             // Set indices
             retcode = io_set_gapless_indices(file);
             if (retcode != 0)
             {
-                error_printf("%s: Failed to allocate gapless indices in %s\n", INVOCATION_NAME, file->data.path);
-                return EXIT_FAILURE;
+                error_printf("%s: Failed to allocate gapless indices in %s\n", invocation_name, file->data.path);
+                status = EXIT_FAILURE;
+                goto cleanup;
             }
         }
     }
     state_set_active_file_index(&state, 0);
-
-    if (n_format_args > 0)
-        str_free_split(format_args, n_format_args);
-    if (n_seq_type_args > 0)
-        str_free_split(seq_type_args, n_seq_type_args);
 
     // Set screen and terminal options
     retcode = init_terminal(state.terminal_fd, &state.terminal_raw, &restore_termios);
@@ -323,14 +351,17 @@ int main(int argc, char *argv[])
     case 0:
         break;
     case -1:
-        error_printf("%s: Failed to set raw mode\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to set raw mode\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     case -2:
-        error_printf("%s: Failed to set blocking read\n", INVOCATION_NAME);
-        return EXIT_FAILURE;
+        error_printf("%s: Failed to set blocking read\n", invocation_name);
+        status = EXIT_FAILURE;
+        goto cleanup;
     default:
-        error_printf("%s: Unknown error code during terminal initialization: %d\n", INVOCATION_NAME, retcode);
-        return EXIT_FAILURE;
+        error_printf("%s: Unknown error code during terminal initialization: %d\n", invocation_name, retcode);
+        status = EXIT_FAILURE;
+        goto cleanup;
     }
 
     // Special case for splash screen
@@ -363,32 +394,36 @@ int main(int argc, char *argv[])
 
         process_signal_flags(&state, &restore_termios);
     }
-}
 
-void cleanup(void)
-{
+cleanup:
     // Deinit modules
     sequences_deinit_base_alphabets();
     schemes_deinit_base();
     cmd_deinit_command_map();
 
-    // Deinit buffers
+    // Deinit terminal
+    deinit_terminal(state.terminal_fd, &state.terminal_raw, &restore_termios);
+    if (state.terminal_fd != STDIN_FILENO) // Close TTY if opened
+        close(state.terminal_fd);
+
+    // Deinit state and buffers
+    state_deinit(&state);
     array_deinit(&read_buffer);
     array_deinit(&write_buffer);
 
-    // Deinit state
-    state_deinit(&state);
-
-    // Deinit terminal
-    deinit_terminal(state.terminal_fd, &state.terminal_raw, &restore_termios);
-
-    // Close TTY if opened
-    if (state.terminal_fd != STDIN_FILENO)
-        close(state.terminal_fd);
+    // Free other variables
+    free(long_options);
+    free(short_options);
+    if (n_format_args > 0)
+        str_free_split(format_args, n_format_args);
+    if (n_seq_type_args > 0)
+        str_free_split(seq_type_args, n_seq_type_args);
 
     // Print error
     if (error_message[0] != '\0')
         fputs(error_message, stderr);
+
+    return status;
 }
 
 void handle_sigwinch(int signum)
