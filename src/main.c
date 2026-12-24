@@ -367,10 +367,6 @@ int main(int argc, char *argv[])
 
 void cleanup(void)
 {
-    // Close TTY if opened
-    if (state.terminal_fd != STDIN_FILENO)
-        close(state.terminal_fd);
-
     // Deinit modules
     sequences_deinit_base_alphabets();
     schemes_deinit_base();
@@ -385,6 +381,10 @@ void cleanup(void)
 
     // Deinit terminal
     deinit_terminal(state.terminal_fd, &state.terminal_raw, &restore_termios);
+
+    // Close TTY if opened
+    if (state.terminal_fd != STDIN_FILENO)
+        close(state.terminal_fd);
 
     // Print error
     if (error_message[0] != '\0')
@@ -454,7 +454,7 @@ int init_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
 
 int deinit_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
 {
-    if (!terminal_raw)
+    if (!*terminal_raw)
         return 0;
 
     terminal_use_normal_buffer(fd);
