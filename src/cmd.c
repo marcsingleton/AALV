@@ -61,11 +61,11 @@ static SeqColorScheme *parse_color_scheme_name(State *state, char *color_scheme_
 }
 
 // Public
-char *cmd_read_command_line(int input_fd, char *prompt)
+char *cmd_read_command_line(int fd, char *prompt)
 {
     struct linenoiseState ls;
     char buffer[1024];
-    linenoiseEditStart(&ls, input_fd, -1, buffer, sizeof(buffer), prompt);
+    linenoiseEditStart(&ls, fd, -1, buffer, sizeof(buffer), prompt);
     char *line = NULL;
     while ((line = linenoiseEditFeed(&ls)) == linenoiseEditMore)
         ;

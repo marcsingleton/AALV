@@ -41,7 +41,7 @@ typedef struct
     char *name;
 } Command;
 
-char *cmd_read_command_line(int input_fd, char *prompt);
+char *cmd_read_command_line(int fd, char *prompt);
 int cmd_parse_command_line(const char *line, int *argc, char *argv[CMD_ARG_MAX]);
 int cmd_execute_command(State *state, int argc, char *argv[CMD_ARG_MAX]);
 int cmd_parse_execute_command_line(State *state, const char *line);
