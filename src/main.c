@@ -1,5 +1,4 @@
 #include <fcntl.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,22 +20,12 @@
 #include "macros.h"
 #include "schemes.h"
 #include "sequences.h"
+#include "signals.h"
 #include "state.h"
 #include "str.h"
 #include "terminal.h"
 
-volatile sig_atomic_t winch_flag;
-volatile sig_atomic_t tstp_flag;
-volatile sig_atomic_t cont_flag;
-
 int app(int argc, char *argv[]);
-
-void handle_sigwinch(int signum);
-void handle_sigtstp(int signum);
-void handle_sigcont(int signum);
-int register_sigwinch_handler(void);
-int register_sigtstp_handler(void);
-int register_sigcont_handler(void);
 
 int init_terminal(int terminal_fd, bool *terminal_raw, struct termios *restore_termios);
 int deinit_terminal(int terminal_fd, bool *terminal_raw, struct termios *restore_termios);
@@ -84,19 +73,19 @@ int app(int argc, char *argv[])
         invocation_name = "?";
 
     // Register handlers
-    if (register_sigwinch_handler() == -1)
+    if (signals_register_sigwinch_handler() == -1)
     {
         error_printf("%s: Failed to register WINCH signal handler\n", invocation_name);
         status = EXIT_FAILURE;
         goto cleanup;
     }
-    if (register_sigtstp_handler() == -1)
+    if (signals_register_sigtstp_handler() == -1)
     {
         error_printf("%s: Failed to register TSTP signal handler\n", invocation_name);
         status = EXIT_FAILURE;
         goto cleanup;
     }
-    if (register_sigcont_handler() == -1)
+    if (signals_register_sigcont_handler() == -1)
     {
         error_printf("%s: Failed to register CONT signal handler\n", invocation_name);
         status = EXIT_FAILURE;
@@ -426,53 +415,6 @@ cleanup:
     return status;
 }
 
-void handle_sigwinch(int signum)
-{
-    (void)signum; // Suppress unused parameter warning
-    winch_flag = 1;
-}
-
-void handle_sigtstp(int signum)
-{
-    (void)signum; // Suppress unused parameter warning
-    tstp_flag = 1;
-}
-
-void handle_sigcont(int signum)
-{
-    (void)signum; // Suppress unused parameter warning
-    cont_flag = 1;
-}
-
-int register_sigwinch_handler(void)
-{
-    struct sigaction sa;
-    sigemptyset(&sa.sa_mask);
-    sa.sa_handler = handle_sigwinch;
-    sa.sa_flags = 0; // No SA_RESTART--blocking read calls will return
-    return sigaction(SIGWINCH, &sa, NULL);
-}
-
-int register_sigtstp_handler(void)
-{
-    struct sigaction sa;
-    sigemptyset(&sa.sa_mask);
-    sigaddset(&sa.sa_mask, SIGCONT);
-    sa.sa_handler = handle_sigtstp;
-    sa.sa_flags = 0; // No SA_RESTART--blocking read calls will return
-    return sigaction(SIGTSTP, &sa, NULL);
-}
-
-int register_sigcont_handler(void)
-{
-    struct sigaction sa;
-    sigemptyset(&sa.sa_mask);
-    sigaddset(&sa.sa_mask, SIGTSTP);
-    sa.sa_handler = handle_sigcont;
-    sa.sa_flags = 0; // No SA_RESTART--blocking read calls will return
-    return sigaction(SIGCONT, &sa, NULL);
-}
-
 int init_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
 {
     if (terminal_enable_raw_mode(fd, restore_termios) != 0)
@@ -503,34 +445,22 @@ int deinit_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
 
 void process_signal_flags(State *state, struct termios *restore_termios)
 {
-    if (winch_flag)
-    {
+    if (signals_get_winch_flag())
         state->refresh_window = true;
-        winch_flag = 0;
-    }
-    if (tstp_flag)
+    if (signals_get_tstp_flag())
     {
         deinit_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
 
-        // Reset SIGTSTP to default
-        struct sigaction sa;
-        sa.sa_handler = SIG_DFL;
-        sigemptyset(&sa.sa_mask);
-        sa.sa_flags = SA_RESTART;
-        sigaction(SIGTSTP, &sa, NULL);
-
-        raise(SIGTSTP); // Re-raise to stop process
-        tstp_flag = 0;
+        signals_terminal_stop(); // Reset SIGTSTP to default and re-raise to stop process
     }
-    if (cont_flag)
+    if (signals_get_cont_flag()) // Needs to follow TSTP to catch CONT and re-init terminal
     {
-        // Re-register the SIGTSTP handler on resume
-        register_sigtstp_handler();
+        signals_register_sigtstp_handler(); // Re-register the SIGTSTP handler on resume
 
         init_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
         state->refresh_window = true;
-        cont_flag = 0;
     }
+    signals_clear_flags();
 }
 
 int execute_user_config(State *state)
@@ -580,7 +510,7 @@ int execute_normal_mode(State *state, Array *read_buffer)
         return -1;
 
     ActionFunction action_fn;
-    ActionArgs action_args = {0};
+    ActionArgs action_args;
     int retcode = input_parse_buffer(read_buffer, &action_fn, &action_args);
     switch (retcode)
     {
