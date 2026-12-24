@@ -54,6 +54,8 @@ int terminal_enable_raw_mode(int fd, struct termios *restore_termiso);
 int terminal_disable_raw_mode(int fd, struct termios *restore_termiso);
 int terminal_set_blocking_read(int fd);
 int terminal_set_nonblocking_read(int fd);
+int terminal_flush_input(int fd);
+int terminal_flush_output(int fd);
 void terminal_use_alternate_buffer(int fd);
 void terminal_use_normal_buffer(int fd);
 void terminal_cursor_up(Array *buffer);

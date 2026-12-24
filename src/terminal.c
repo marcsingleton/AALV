@@ -60,6 +60,16 @@ int terminal_set_nonblocking_read(int fd)
     return tcsetattr(fd, TCSAFLUSH, &termios);
 }
 
+int terminal_flush_input(int fd)
+{
+    return tcflush(fd, TCIFLUSH);
+}
+
+int terminal_flush_output(int fd)
+{
+    return tcflush(fd, TCOFLUSH);
+}
+
 void terminal_use_alternate_buffer(int fd)
 {
     char s[] = "\x1b[?1049h";

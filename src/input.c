@@ -427,10 +427,6 @@ void input_write_buffer_flush(Array *write_buffer, int fd)
 
 void input_read_buffer_flush(Array *read_buffer, int fd)
 {
-    char c;
-    terminal_set_nonblocking_read(fd);
-    while (read(fd, &c, 1) > 0)
-        ;
-    terminal_set_blocking_read(fd);
+    terminal_flush_input(fd);
     read_buffer->len = 0;
 }
