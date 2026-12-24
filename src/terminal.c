@@ -26,18 +26,18 @@ int terminal_get_window_size(int fd, unsigned int *rows, unsigned int *cols)
     }
 }
 
-int terminal_enable_raw_mode(int fd, struct termios *old_termios)
+int terminal_enable_raw_mode(int fd, struct termios *restore_termiso)
 {
-    if (old_termios && terminal_get_termios(fd, old_termios) != 0)
+    if (restore_termiso && terminal_get_termios(fd, restore_termiso) != 0)
         return -1;
-    struct termios raw_termios = *old_termios; // Copy current settings to raw;
+    struct termios raw_termios = *restore_termiso; // Copy current settings to raw;
     cfmakeraw(&raw_termios);
     return tcsetattr(fd, TCSAFLUSH, &raw_termios);
 }
 
-int terminal_disable_raw_mode(int fd, struct termios *old_termios)
+int terminal_disable_raw_mode(int fd, struct termios *restore_termiso)
 {
-    return tcsetattr(fd, TCSAFLUSH, old_termios);
+    return tcsetattr(fd, TCSAFLUSH, restore_termiso);
 }
 
 int terminal_set_blocking_read(int fd)
