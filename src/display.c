@@ -28,7 +28,7 @@ void display_refresh(State *state, Array *buffer)
 
     // Update window
     unsigned int rows, cols;
-    terminal_get_window_size(state->input_fd, &rows, &cols);
+    terminal_get_window_size(state->terminal_fd, &rows, &cols);
     if (state->terminal_rows != rows || state->terminal_cols != cols)
     {
         state->terminal_rows = rows;

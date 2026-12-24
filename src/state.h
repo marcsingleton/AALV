@@ -78,7 +78,7 @@ typedef struct
     // Global state
     Config config;
     Mode mode;
-    int input_fd;
+    int terminal_fd;
     unsigned int terminal_rows;
     unsigned int terminal_cols;
     bool refresh_ruler_pane;
