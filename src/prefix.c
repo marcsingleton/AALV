@@ -222,7 +222,8 @@ int prefix_tree_node_insert(PrefixTreeNode *node, CharMap *char_map, const char 
                 if (!new_child_prefix || !new_child_value || !new_child)
                 {
                     free(new_child_prefix);
-                    prefix_tree_node_deinit(child);
+                    free(new_child_value);
+                    prefix_tree_node_destroy(new_child);
                     return -1;
                 }
                 memcpy(new_child_value, value, node->size);
@@ -246,7 +247,7 @@ int prefix_tree_node_insert(PrefixTreeNode *node, CharMap *char_map, const char 
             {
                 free(new_prefix);
                 free(new_child_prefix);
-                prefix_tree_node_deinit(new_child);
+                prefix_tree_node_destroy(new_child);
                 return -1;
             }
 
