@@ -39,7 +39,6 @@ volatile sig_atomic_t tstp_flag;
 volatile sig_atomic_t cont_flag;
 
 void cleanup(void);
-void process_signal_flags(State *state, struct termios *restore_termios);
 
 void handle_sigwinch(int signum);
 void handle_sigtstp(int signum);
@@ -50,6 +49,8 @@ int register_sigcont_handler(void);
 
 int init_terminal(int terminal_fd, bool *terminal_raw, struct termios *restore_termios);
 int deinit_terminal(int terminal_fd, bool *terminal_raw, struct termios *restore_termios);
+
+void process_signal_flags(State *state, struct termios *restore_termios);
 
 int execute_user_config(State *state);
 int execute_normal_mode(State *state, Array *read_buffer);
@@ -390,38 +391,6 @@ void cleanup(void)
         fputs(error_message, stderr);
 }
 
-void process_signal_flags(State *state, struct termios *restore_termios)
-{
-    if (winch_flag)
-    {
-        state->refresh_window = true;
-        winch_flag = 0;
-    }
-    if (tstp_flag)
-    {
-        deinit_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
-
-        // Reset SIGTSTP to default
-        struct sigaction sa;
-        sa.sa_handler = SIG_DFL;
-        sigemptyset(&sa.sa_mask);
-        sa.sa_flags = SA_RESTART;
-        sigaction(SIGTSTP, &sa, NULL);
-
-        raise(SIGTSTP); // Re-raise to stop process
-        tstp_flag = 0;
-    }
-    if (cont_flag)
-    {
-        // Re-register the SIGTSTP handler on resume
-        register_sigtstp_handler();
-
-        init_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
-        state->refresh_window = true;
-        cont_flag = 0;
-    }
-}
-
 void handle_sigwinch(int signum)
 {
     (void)signum; // Suppress unused parameter warning
@@ -495,6 +464,38 @@ int deinit_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
     *terminal_raw = false;
 
     return 0;
+}
+
+void process_signal_flags(State *state, struct termios *restore_termios)
+{
+    if (winch_flag)
+    {
+        state->refresh_window = true;
+        winch_flag = 0;
+    }
+    if (tstp_flag)
+    {
+        deinit_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
+
+        // Reset SIGTSTP to default
+        struct sigaction sa;
+        sa.sa_handler = SIG_DFL;
+        sigemptyset(&sa.sa_mask);
+        sa.sa_flags = SA_RESTART;
+        sigaction(SIGTSTP, &sa, NULL);
+
+        raise(SIGTSTP); // Re-raise to stop process
+        tstp_flag = 0;
+    }
+    if (cont_flag)
+    {
+        // Re-register the SIGTSTP handler on resume
+        register_sigtstp_handler();
+
+        init_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
+        state->refresh_window = true;
+        cont_flag = 0;
+    }
 }
 
 int execute_user_config(State *state)
