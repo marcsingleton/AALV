@@ -32,23 +32,24 @@ State state;
 Array read_buffer;
 Array write_buffer;
 
-struct termios old_termios;
-bool raw_mode = false;
+struct termios restore_termios;
 
 volatile sig_atomic_t winch_flag;
 volatile sig_atomic_t tstp_flag;
 volatile sig_atomic_t cont_flag;
 
 void cleanup(void);
-void process_signal_flags(int fd);
+void process_signal_flags(State *state, struct termios *restore_termios);
+
 void handle_sigwinch(int signum);
 void handle_sigtstp(int signum);
 void handle_sigcont(int signum);
 int register_sigwinch_handler(void);
 int register_sigtstp_handler(void);
 int register_sigcont_handler(void);
-int init_terminal(int fd);
-int deinit_terminal(int fd);
+
+int init_terminal(int terminal_fd, bool *terminal_raw, struct termios *restore_termios);
+int deinit_terminal(int terminal_fd, bool *terminal_raw, struct termios *restore_termios);
 
 int execute_user_config(State *state);
 int execute_normal_mode(State *state, Array *read_buffer);
@@ -92,15 +93,15 @@ int main(int argc, char *argv[])
     // Set input descriptors
     if (!isatty(STDIN_FILENO)) // If STDIN is pipe, set input to TTY manually
     {
-        state.input_fd = open("/dev/tty", O_RDONLY);
-        if (state.input_fd == -1)
+        state.terminal_fd = open("/dev/tty", O_RDONLY);
+        if (state.terminal_fd == -1)
         {
             error_printf("%s: Failed to open /dev/tty for reading commands\n", INVOCATION_NAME);
             return EXIT_FAILURE;
         }
     }
     else
-        state.input_fd = STDIN_FILENO;
+        state.terminal_fd = STDIN_FILENO;
 
     // Initialize modules
     if (sequences_init_base_alphabets() != 0)
@@ -314,7 +315,7 @@ int main(int argc, char *argv[])
         str_free_split(seq_type_args, n_seq_type_args);
 
     // Set screen and terminal options
-    retcode = init_terminal(state.input_fd);
+    retcode = init_terminal(state.terminal_fd, &state.terminal_raw, &restore_termios);
     switch (retcode)
     {
     case 0:
@@ -334,7 +335,7 @@ int main(int argc, char *argv[])
     if (isatty(STDIN_FILENO) && nfiles == 0)
     {
         display_refresh(&state, &write_buffer);
-        input_write_buffer_flush(&write_buffer, state.input_fd);
+        input_write_buffer_flush(&write_buffer, state.terminal_fd);
         display_splash_screen(&state, &write_buffer);
     }
 
@@ -342,7 +343,7 @@ int main(int argc, char *argv[])
     while (state.nfiles > 0)
     {
         display_refresh(&state, &write_buffer);
-        input_write_buffer_flush(&write_buffer, state.input_fd);
+        input_write_buffer_flush(&write_buffer, state.terminal_fd);
 
         switch (state.mode)
         {
@@ -358,15 +359,15 @@ int main(int argc, char *argv[])
         }
         }
 
-        process_signal_flags(state.input_fd);
+        process_signal_flags(&state, &restore_termios);
     }
 }
 
 void cleanup(void)
 {
     // Close TTY if opened
-    if (state.input_fd != STDIN_FILENO)
-        close(state.input_fd);
+    if (state.terminal_fd != STDIN_FILENO)
+        close(state.terminal_fd);
 
     // Deinit modules
     sequences_deinit_base_alphabets();
@@ -381,23 +382,23 @@ void cleanup(void)
     state_deinit(&state);
 
     // Deinit terminal
-    deinit_terminal(state.input_fd);
+    deinit_terminal(state.terminal_fd, &state.terminal_raw, &restore_termios);
 
     // Print error
     if (error_message[0] != '\0')
         fputs(error_message, stderr);
 }
 
-void process_signal_flags(int fd)
+void process_signal_flags(State *state, struct termios *restore_termios)
 {
     if (winch_flag)
     {
-        state.refresh_window = true;
+        state->refresh_window = true;
         winch_flag = 0;
     }
     if (tstp_flag)
     {
-        deinit_terminal(fd);
+        deinit_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
 
         // Reset SIGTSTP to default
         struct sigaction sa;
@@ -414,8 +415,8 @@ void process_signal_flags(int fd)
         // Re-register the SIGTSTP handler on resume
         register_sigtstp_handler();
 
-        init_terminal(fd);
-        state.refresh_window = true;
+        init_terminal(state->terminal_fd, &state->terminal_raw, restore_termios);
+        state->refresh_window = true;
         cont_flag = 0;
     }
 }
@@ -467,11 +468,11 @@ int register_sigcont_handler(void)
     return sigaction(SIGCONT, &sa, NULL);
 }
 
-int init_terminal(int fd)
+int init_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
 {
-    if (terminal_enable_raw_mode(fd, &old_termios) != 0)
+    if (terminal_enable_raw_mode(fd, restore_termios) != 0)
         return -1;
-    raw_mode = true; // Not re-entrant, but unlikely to cause issues during signal handling
+    *terminal_raw = true;
 
     if (terminal_set_blocking_read(fd) != 0)
         return -2;
@@ -481,16 +482,16 @@ int init_terminal(int fd)
     return 0;
 }
 
-int deinit_terminal(int fd)
+int deinit_terminal(int fd, bool *terminal_raw, struct termios *restore_termios)
 {
-    if (!raw_mode)
+    if (!terminal_raw)
         return 0;
 
     terminal_use_normal_buffer(fd);
 
-    if (terminal_disable_raw_mode(fd, &old_termios) != 0)
+    if (terminal_disable_raw_mode(fd, restore_termios) != 0)
         return -1;
-    raw_mode = false; // Not re-entrant, but unlikely to cause issues during signal handling
+    *terminal_raw = false;
 
     return 0;
 }
@@ -538,7 +539,7 @@ int execute_user_config(State *state)
 
 int execute_normal_mode(State *state, Array *read_buffer)
 {
-    if (input_read_key(read_buffer, state->input_fd) < 0)
+    if (input_read_key(read_buffer, state->terminal_fd) < 0)
         return -1;
 
     Action action;
@@ -549,12 +550,12 @@ int execute_normal_mode(State *state, Array *read_buffer)
     {
     case PARSE_SUCCESS:
         input_execute_action(state, &action, count, is_null);
-        input_read_buffer_flush(read_buffer, state->input_fd);
+        input_read_buffer_flush(read_buffer, state->terminal_fd);
         break;
     case PARSE_INCOMPLETE:
         break;
     case PARSE_FAIL:
-        input_read_buffer_flush(read_buffer, state->input_fd);
+        input_read_buffer_flush(read_buffer, state->terminal_fd);
         break;
     }
 
@@ -565,7 +566,7 @@ int execute_command_mode(State *state)
 {
     state->mode = NORMAL;
     state->refresh_command_pane = true;
-    char *cmd_line = cmd_read_command_line(state->input_fd, ":");
+    char *cmd_line = cmd_read_command_line(state->terminal_fd, ":");
     int retcode = cmd_parse_execute_command_line(state, cmd_line);
     state->cmd_errno = retcode;
     free(cmd_line);

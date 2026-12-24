@@ -79,6 +79,7 @@ typedef struct
     Config config;
     Mode mode;
     int terminal_fd;
+    bool terminal_raw;
     unsigned int terminal_rows;
     unsigned int terminal_cols;
     bool refresh_ruler_pane;
