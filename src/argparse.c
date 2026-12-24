@@ -7,8 +7,6 @@
 #include "macros.h"
 #include "str.h"
 
-extern char *INVOCATION_NAME;
-
 // --help option shows in given order (alphabetical except help and version)
 Option options[] = {
     {"help",
@@ -60,7 +58,8 @@ int argparse_options(int argc, char *argv[],
                      const char *short_options, const struct option *long_options,
                      unsigned int *n_format_args, char ***format_args_ptr,
                      unsigned int *n_seq_type_args, char ***seq_type_args_ptr,
-                     const char *program_name, const char *positional_usage, const char *synopsis)
+                     const char *program_name, const char *invocation_name,
+                     const char *positional_usage, const char *synopsis)
 {
     while (1)
     {
@@ -84,7 +83,7 @@ int argparse_options(int argc, char *argv[],
             ssize_t nwords = str_split(format_args_ptr, argv[optind - 1], OPTION_DELIM);
             if (nwords < 0)
             {
-                error_printf("%s: Failed to parse formats\n", INVOCATION_NAME);
+                error_printf("%s: Failed to parse formats\n", invocation_name);
                 return -2;
             }
             *n_format_args = nwords;
@@ -124,7 +123,7 @@ int argparse_options(int argc, char *argv[],
             ssize_t nwords = str_split(seq_type_args_ptr, argv[optind - 1], OPTION_DELIM);
             if (nwords < 0)
             {
-                error_printf("%s: Failed to parse types\n", INVOCATION_NAME);
+                error_printf("%s: Failed to parse types\n", invocation_name);
                 return -2;
             }
             *n_seq_type_args = nwords;

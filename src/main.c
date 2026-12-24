@@ -187,7 +187,8 @@ int main(int argc, char *argv[])
                                short_options, long_options,
                                &n_format_args, &format_args,
                                &n_seq_type_args, &seq_type_args,
-                               PROGRAM_NAME, positional_usage, synopsis);
+                               PROGRAM_NAME, INVOCATION_NAME,
+                               positional_usage, synopsis);
     free(short_options);
     if (retcode != 0) // "Expected" exit == -1 and "unexpected" exit < -1
         return (retcode == -1) ? EXIT_SUCCESS : EXIT_FAILURE;
