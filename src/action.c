@@ -71,8 +71,9 @@ static size_t get_row_ncols(FileState *active_file)
 }
 
 // Public
-void action_move_up(State *state, int count)
+void action_move_up(State *state, ActionArgs *action_args)
 {
+    int count = action_args->count;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     if (count >= 0)
@@ -81,8 +82,9 @@ void action_move_up(State *state, int count)
         scroller_move_down(scroller, active_file->data.records.len, -count);
 }
 
-void action_move_down(State *state, int count)
+void action_move_down(State *state, ActionArgs *action_args)
 {
+    int count = action_args->count;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     if (count >= 0)
@@ -91,8 +93,9 @@ void action_move_down(State *state, int count)
         scroller_move_up(scroller, active_file->data.records.len, -count);
 }
 
-void action_move_right(State *state, int count)
+void action_move_right(State *state, ActionArgs *action_args)
 {
+    int count = action_args->count;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
@@ -102,8 +105,9 @@ void action_move_right(State *state, int count)
         scroller_move_left(scroller, active_file->data.records.len, ncols, -count);
 }
 
-void action_move_left(State *state, int count)
+void action_move_left(State *state, ActionArgs *action_args)
 {
+    int count = action_args->count;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
@@ -113,89 +117,101 @@ void action_move_left(State *state, int count)
         scroller_move_right(scroller, active_file->data.records.len, ncols, -count);
 }
 
-void action_move_page_up(State *state)
+void action_move_page_up(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_page_up(scroller, active_file->data.records.len, PAGE_SIZE_FULL);
 }
 
-void action_move_half_page_up(State *state)
+void action_move_half_page_up(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_page_up(scroller, active_file->data.records.len, PAGE_SIZE_HALF);
 }
 
-void action_move_page_down(State *state)
+void action_move_page_down(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_page_down(scroller, active_file->data.records.len, PAGE_SIZE_FULL);
 }
 
-void action_move_half_page_down(State *state)
+void action_move_half_page_down(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_page_down(scroller, active_file->data.records.len, PAGE_SIZE_HALF);
 }
 
-void action_move_page_right(State *state)
+void action_move_page_right(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_page_ncols(active_file);
     scroller_move_page_right(scroller, active_file->data.records.len, ncols, PAGE_SIZE_FULL);
 }
 
-void action_move_half_page_right(State *state)
+void action_move_half_page_right(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_page_ncols(active_file);
     scroller_move_page_right(scroller, active_file->data.records.len, ncols, PAGE_SIZE_HALF);
 }
 
-void action_move_page_left(State *state)
+void action_move_page_left(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_page_left(scroller, active_file->data.records.len, PAGE_SIZE_FULL);
 }
 
-void action_move_half_page_left(State *state)
+void action_move_half_page_left(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_page_left(scroller, active_file->data.records.len, PAGE_SIZE_HALF);
 }
 
-void action_move_first_column(State *state)
+void action_move_first_column(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_first_column(scroller, active_file->data.records.len);
 }
 
-void action_move_middle_column(State *state)
+void action_move_middle_column(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
     scroller_move_to_column(scroller, active_file->data.records.len, ncols, ncols / 2);
 }
 
-void action_move_last_column(State *state)
+void action_move_last_column(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
     scroller_move_last_column(scroller, active_file->data.records.len, ncols);
 }
 
-void action_move_to_column(State *state, int count)
+void action_move_to_column(State *state, ActionArgs *action_args)
 {
+    int count = action_args->count;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t ncols = get_row_ncols(active_file);
@@ -208,8 +224,9 @@ void action_move_to_column(State *state, int count)
     scroller_move_to_column(scroller, active_file->data.records.len, ncols, count);
 }
 
-void action_move_first_non_gap_or_non_whitespace(State *state)
+void action_move_first_non_gap_or_non_whitespace(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     size_t index_i = scroller_get_index_i(scroller);
@@ -246,8 +263,9 @@ void action_move_first_non_gap_or_non_whitespace(State *state)
     scroller_move_to_column(scroller, active_file->data.records.len, ncols, count);
 }
 
-void action_move_last_non_gap_or_non_whitespace(State *state)
+void action_move_last_non_gap_or_non_whitespace(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
 
     LinkedScroller *scroller = &active_file->layout.scroller;
@@ -287,15 +305,18 @@ void action_move_last_non_gap_or_non_whitespace(State *state)
     scroller_move_to_column(scroller, active_file->data.records.len, ncols, count);
 }
 
-void action_move_first_row(State *state)
+void action_move_first_row(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_first_row(scroller, active_file->data.records.len);
 }
 
-void action_move_to_or_last_row(State *state, int count, int is_null)
+void action_move_to_or_last_row(State *state, ActionArgs *action_args)
 {
+    int count = action_args->count;
+    int is_null = action_args->is_null;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     if (is_null == 1)
@@ -310,114 +331,130 @@ void action_move_to_or_last_row(State *state, int count, int is_null)
     }
 }
 
-void action_move_top_edge(State *state)
+void action_move_top_edge(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_top_edge(scroller, active_file->data.records.len);
 }
 
-void action_move_bottom_edge(State *state)
+void action_move_bottom_edge(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_bottom_edge(scroller, active_file->data.records.len);
 }
 
-void action_move_right_edge(State *state)
+void action_move_right_edge(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_right_edge(scroller, active_file->data.records.len);
 }
 
-void action_move_left_edge(State *state)
+void action_move_left_edge(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_left_edge(scroller, active_file->data.records.len);
 }
 
-void action_move_vertical_middle(State *state)
+void action_move_vertical_middle(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_vertical_middle(scroller, active_file->data.records.len);
 }
 
-void action_move_horizontal_middle(State *state)
+void action_move_horizontal_middle(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_horizontal_middle(scroller, active_file->data.records.len);
 }
 
-void action_move_row_to_center(State *state)
+void action_move_row_to_center(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_move_row_to_center(scroller, active_file->data.records.len);
 }
 
-void action_increase_header_sequence_divider(State *state)
+void action_increase_header_sequence_divider(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     state_set_header_sequence_divider(state, active_file->layout.header_sequence_divider + 1);
 }
 
-void action_decrease_header_sequence_divider(State *state)
+void action_decrease_header_sequence_divider(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     state_set_header_sequence_divider(state, active_file->layout.header_sequence_divider - 1);
 }
 
-void action_increase_ruler_records_divider(State *state)
+void action_increase_ruler_records_divider(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     state_set_ruler_records_divider(state, active_file->layout.ruler_records_divider + 1);
 }
 
-void action_decrease_ruler_records_divider(State *state)
+void action_decrease_ruler_records_divider(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     state_set_ruler_records_divider(state, active_file->layout.ruler_records_divider - 1);
 }
 
-void action_increase_tick_spacing(State *state)
+void action_increase_tick_spacing(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     state_set_tick_spacing(state, active_file->layout.tick_spacing + 1);
 }
 
-void action_decrease_tick_spacing(State *state)
+void action_decrease_tick_spacing(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     state_set_tick_spacing(state, active_file->layout.tick_spacing - 1);
 }
 
-void action_enter_command_mode(State *state)
+void action_enter_command_mode(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     state->mode = COMMAND;
     state->refresh_command_pane = true;
 }
 
-void action_set_header_pane_active(State *state)
+void action_set_header_pane_active(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_set_active_pane(scroller, SCROLLER_HEADER_PANE);
 }
 
-void action_set_sequence_pane_active(State *state)
+void action_set_sequence_pane_active(State *state, ActionArgs *action_args)
 {
+    (void)action_args;
     FileState *active_file = state->active_file;
     LinkedScroller *scroller = &active_file->layout.scroller;
     scroller_set_active_pane(scroller, SCROLLER_SEQUENCE_PANE);
 }
 
-void action_raise_sigtstp(State *state)
+void action_raise_sigtstp(State *state, ActionArgs *action_args)
 {
-    (void)state; // Silence warnings
-
+    (void)state;
+    (void)action_args;
     raise(SIGTSTP);
 }

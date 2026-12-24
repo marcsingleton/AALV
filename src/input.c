@@ -105,16 +105,16 @@ int input_parse_count(Array *buffer, size_t *index, int *count, int *is_null)
     return PARSE_SUCCESS;
 }
 
-int input_parse_action(Array *buffer, size_t *index, Action *action)
+int input_parse_action(Array *buffer, size_t *index, ActionFunction *action_fn)
 {
-    if (!buffer || !index || !action)
+    if (!buffer || !index || !action_fn)
         return PARSE_FAIL;
 
     size_t new_index = *index;
     if (new_index >= buffer->len)
         return PARSE_INCOMPLETE;
 
-    Action new_action;
+    ActionFunction new_action_fn;
     char c = *(char *)array_get(buffer, new_index);
     switch (c)
     {
@@ -136,88 +136,68 @@ int input_parse_action(Array *buffer, size_t *index, Action *action)
         switch (c)
         {
         case 'A':
-            new_action.fn.int_arg = action_move_up;
-            new_action.args = INT_ARG;
+            new_action_fn = action_move_up;
             break;
         case 'B':
-            new_action.fn.int_arg = action_move_down;
-            new_action.args = INT_ARG;
+            new_action_fn = action_move_down;
             break;
         case 'C':
-            new_action.fn.int_arg = action_move_right;
-            new_action.args = INT_ARG;
+            new_action_fn = action_move_right;
             break;
         case 'D':
-            new_action.fn.int_arg = action_move_left;
-            new_action.args = INT_ARG;
+            new_action_fn = action_move_left;
             break;
         default:
             return PARSE_FAIL;
         }
         break;
     case 'k':
-        new_action.fn.int_arg = action_move_up;
-        new_action.args = INT_ARG;
+        new_action_fn = action_move_up;
         break;
     case 'j':
-        new_action.fn.int_arg = action_move_down;
-        new_action.args = INT_ARG;
+        new_action_fn = action_move_down;
         break;
     case 'l':
-        new_action.fn.int_arg = action_move_right;
-        new_action.args = INT_ARG;
+        new_action_fn = action_move_right;
         break;
     case 'h':
-        new_action.fn.int_arg = action_move_left;
-        new_action.args = INT_ARG;
+        new_action_fn = action_move_left;
         break;
     case CTRL('b'):
-        new_action.fn.void_arg = action_move_page_up;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_page_up;
         break;
     case CTRL('f'):
-        new_action.fn.void_arg = action_move_page_down;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_page_down;
         break;
     case CTRL('n'):
-        new_action.fn.void_arg = action_move_page_right;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_page_right;
         break;
     case CTRL('p'):
-        new_action.fn.void_arg = action_move_page_left;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_page_left;
         break;
     case CTRL('u'):
-        new_action.fn.void_arg = action_move_half_page_up;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_half_page_up;
         break;
     case CTRL('d'):
-        new_action.fn.void_arg = action_move_half_page_down;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_half_page_down;
         break;
     case CTRL('r'):
-        new_action.fn.void_arg = action_move_half_page_right;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_half_page_right;
         break;
     case CTRL('l'):
-        new_action.fn.void_arg = action_move_half_page_left;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_half_page_left;
         break;
     case '$':
-        new_action.fn.void_arg = action_move_last_column;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_last_column;
         break;
     case '0':
-        new_action.fn.void_arg = action_move_first_column;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_first_column;
         break;
     case '|':
-        new_action.fn.int_arg = action_move_to_column;
-        new_action.args = INT_ARG;
+        new_action_fn = action_move_to_column;
         break;
     case '^':
-        new_action.fn.void_arg = action_move_first_non_gap_or_non_whitespace;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_first_non_gap_or_non_whitespace;
         break;
     case 'g':
         if (++new_index >= buffer->len)
@@ -226,48 +206,38 @@ int input_parse_action(Array *buffer, size_t *index, Action *action)
         switch (c)
         {
         case 'g':
-            new_action.fn.void_arg = action_move_first_row;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_first_row;
             break;
         case '_':
-            new_action.fn.void_arg = action_move_last_non_gap_or_non_whitespace;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_last_non_gap_or_non_whitespace;
             break;
         case '0':
-            new_action.fn.void_arg = action_move_left_edge;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_left_edge;
             break;
         case 'm':
-            new_action.fn.void_arg = action_move_horizontal_middle;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_horizontal_middle;
             break;
         case 'M':
-            new_action.fn.void_arg = action_move_middle_column;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_middle_column;
             break;
         case '$':
-            new_action.fn.void_arg = action_move_right_edge;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_right_edge;
             break;
         default:
             return PARSE_FAIL;
         }
         break;
     case 'G':
-        new_action.fn.int_int_arg = action_move_to_or_last_row;
-        new_action.args = INT_INT_ARG;
+        new_action_fn = action_move_to_or_last_row;
         break;
     case 'H':
-        new_action.fn.void_arg = action_move_top_edge;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_top_edge;
         break;
     case 'M':
-        new_action.fn.void_arg = action_move_vertical_middle;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_vertical_middle;
         break;
     case 'L':
-        new_action.fn.void_arg = action_move_bottom_edge;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_move_bottom_edge;
         break;
     case 'z':
         if (++new_index >= buffer->len)
@@ -276,40 +246,32 @@ int input_parse_action(Array *buffer, size_t *index, Action *action)
         switch (c)
         {
         case 'z':
-            new_action.fn.void_arg = action_move_row_to_center;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_move_row_to_center;
             break;
         default:
             return PARSE_FAIL;
         }
         break;
     case ']':
-        new_action.fn.void_arg = action_increase_header_sequence_divider;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_increase_header_sequence_divider;
         break;
     case '[':
-        new_action.fn.void_arg = action_decrease_header_sequence_divider;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_decrease_header_sequence_divider;
         break;
     case '}':
-        new_action.fn.void_arg = action_increase_ruler_records_divider;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_increase_ruler_records_divider;
         break;
     case '{':
-        new_action.fn.void_arg = action_decrease_ruler_records_divider;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_decrease_ruler_records_divider;
         break;
     case ')':
-        new_action.fn.void_arg = action_increase_tick_spacing;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_increase_tick_spacing;
         break;
     case '(':
-        new_action.fn.void_arg = action_decrease_tick_spacing;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_decrease_tick_spacing;
         break;
     case ':':
-        new_action.fn.void_arg = action_enter_command_mode;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_enter_command_mode;
         break;
     case CTRL('w'):
         // A little inelegant, but it's only twice
@@ -331,36 +293,33 @@ int input_parse_action(Array *buffer, size_t *index, Action *action)
         switch (c)
         {
         case 'C':
-            new_action.fn.void_arg = action_set_sequence_pane_active;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_set_sequence_pane_active;
             break;
         case 'D':
-            new_action.fn.void_arg = action_set_header_pane_active;
-            new_action.args = VOID_ARG;
+            new_action_fn = action_set_header_pane_active;
             break;
         default:
             return PARSE_FAIL;
         }
         break;
     case CTRL('Z'):
-        new_action.fn.void_arg = action_raise_sigtstp;
-        new_action.args = VOID_ARG;
+        new_action_fn = action_raise_sigtstp;
         break;
     default:
         return PARSE_FAIL;
     }
 
     *index = new_index;
-    *action = new_action;
+    *action_fn = new_action_fn;
 
     return PARSE_SUCCESS;
 }
 
-int input_parse_count_action(Array *buffer, size_t *index, Action *action, int *count, int *is_null)
+int input_parse_count_action(Array *buffer, size_t *index, ActionFunction *action_fn, ActionArgs *action_args)
 {
     int retcode;
 
-    retcode = input_parse_count(buffer, index, count, is_null);
+    retcode = input_parse_count(buffer, index, &action_args->count, &action_args->is_null);
     switch (retcode)
     {
     case PARSE_SUCCESS:
@@ -370,16 +329,16 @@ int input_parse_count_action(Array *buffer, size_t *index, Action *action, int *
         return retcode;
     }
 
-    retcode = input_parse_action(buffer, index, action);
+    retcode = input_parse_action(buffer, index, action_fn);
 
     return retcode;
 }
 
-int input_parse_buffer(Array *buffer, Action *action, int *count, int *is_null)
+int input_parse_buffer(Array *buffer, ActionFunction *action_fn, ActionArgs *action_args)
 {
     size_t index = 0;
 
-    int retcode = input_parse_count_action(buffer, &index, action, count, is_null);
+    int retcode = input_parse_count_action(buffer, &index, action_fn, action_args);
     switch (retcode)
     {
     case PARSE_SUCCESS:
@@ -392,30 +351,9 @@ int input_parse_buffer(Array *buffer, Action *action, int *count, int *is_null)
     return retcode;
 }
 
-int input_execute_action(State *state, Action *action, int count, int is_null)
+int input_execute_action(State *state, ActionFunction *action_fn, ActionArgs *action_args)
 {
-    switch (action->args)
-    {
-    case VOID_ARG:
-    {
-        void (*fn)(State *) = action->fn.void_arg;
-        fn(state);
-        break;
-    }
-    case INT_ARG:
-    {
-        void (*fn)(State *, int) = action->fn.int_arg;
-        fn(state, count);
-        break;
-    }
-    case INT_INT_ARG:
-    {
-        void (*fn)(State *, int, int) = action->fn.int_int_arg;
-        fn(state, count, is_null);
-        break;
-    }
-    }
-
+    (*action_fn)(state, action_args);
     return 0;
 }
 

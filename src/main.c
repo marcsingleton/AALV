@@ -579,14 +579,13 @@ int execute_normal_mode(State *state, Array *read_buffer)
     if (input_read_key(read_buffer, state->terminal_fd) < 0)
         return -1;
 
-    Action action;
-    int count;
-    int is_null;
-    int retcode = input_parse_buffer(read_buffer, &action, &count, &is_null);
+    ActionFunction action_fn;
+    ActionArgs action_args = {0};
+    int retcode = input_parse_buffer(read_buffer, &action_fn, &action_args);
     switch (retcode)
     {
     case PARSE_SUCCESS:
-        input_execute_action(state, &action, count, is_null);
+        input_execute_action(state, &action_fn, &action_args);
         input_read_buffer_flush(read_buffer, state->terminal_fd);
         break;
     case PARSE_INCOMPLETE:

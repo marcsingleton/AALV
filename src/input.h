@@ -25,9 +25,9 @@ enum ParseResult
 int input_read_key(Array *buffer, int fd);
 int input_parse_digits(Array *buffer, size_t *index, int *count);
 int input_parse_count(Array *buffer, size_t *index, int *count, int *is_null);
-int input_parse_action(Array *buffer, size_t *index, Action *action);
-int input_parse_buffer(Array *buffer, Action *action, int *count, int *is_null);
-int input_execute_action(State *state, Action *action, int count, int is_null);
+int input_parse_action(Array *buffer, size_t *index, ActionFunction *action_fn);
+int input_parse_buffer(Array *buffer, ActionFunction *action_fn, ActionArgs *action_arg);
+int input_execute_action(State *state, ActionFunction *action_fn, ActionArgs *action_arg);
 void input_write_buffer_flush(Array *write_buffer, int fd);
 void input_read_buffer_flush(Array *read_buffer, int fd);
 
